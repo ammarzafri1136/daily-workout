@@ -1084,7 +1084,7 @@
   #days .dta small.flag { font-size:11px; color:#d97706; font-weight:800; display:inline-flex; align-items:center; gap:3px; } #days .dta small.flag .ico, .rv .ico { width:13px; height:13px; vertical-align:-2px; }
   #days .day.dt > .dtw { flex-direction:column; line-height:1.15; } #days .dtw b { font-weight:800; color:var(--wk); } #days .dtw small { font-size:10.5px; font-weight:600; color:var(--muted); }
   #days .dts, #days .dtk, #days .dtb { font-weight:700; white-space:nowrap; }
-  #days .dts { color:var(--ink); } #days .dtk { color:var(--ink); } #days .dtk.hit, #days .dtb { color:var(--walk); } #days .dtn { font-style:normal; color:var(--muted); opacity:.5; font-weight:500; }
+  #days .dts { color:var(--ink); } #days .dtk, #days .dtb { color:var(--ink); } #days .dtk.hit, #days .dtb.hit { color:var(--walk); } #days .dtn { font-style:normal; color:var(--muted); opacity:.5; font-weight:500; }
   @media (min-width:390px) { #days .dth, #days .day.dt { grid-template-columns:48px minmax(0,1fr) 50px 54px 58px 44px; } }
   /* compact Records panel: rows sized so 7 days fit on one screen above the bottom bar (fitRecTable sets --rrh) */
   #days .day.dt { height:var(--rrh, 52px); padding:0 !important; box-sizing:border-box; }
@@ -2165,7 +2165,7 @@
           '<span class="dtw">' + (!isW ? dash : ns > 1 ? (sw ? '<b>' + sw.reps + '</b><small>' + sw.ex + (en ? ' ex' : ' lat.') + '</small>' : '<small>…</small>') : '<b>' + x.reps + '</b><small>' + x.exercises + (en ? ' ex' : ' lat.') + '</small>') + '</span>' +
           '<span class="dts"' + (si === 0 && slm ? ' style="color:' + sleepColor(slm / 60) + '"' : '') + '>' + (si === 0 && sl ? esc(sl) : dash) + '</span>' +   // under = red, in range = green, over = blue (same as the sleep chart)
           '<span class="dtk' + (si === 0 && wk && wTot(wk) >= (S.stepGoal || 8000) ? ' hit' : '') + '">' + (si === 0 && wk ? fmtN(wTot(wk)) : dash) + '</span>' +   // walk colour only when the daily step goal is reached
-          '<span class="dtb">' + (si === 0 && wk && isBrisk(wk) ? wk.min + 'm' : dash) + '</span>';
+          '<span class="dtb' + (si === 0 && wk && isBrisk(wk) && +wk.min >= (S.walkMin || 30) ? ' hit' : '') + '">' + (si === 0 && wk && isBrisk(wk) ? wk.min + 'm' : dash) + '</span>';   // walk colour only when the brisk-minute goal is reached
         box.appendChild(row);
         })(si);
       });
@@ -3500,7 +3500,7 @@
   var KC_NEWS = [
     ['2026-11-29', ['Petua hari ini di Knowledge Centre kini dropdown macam artikel lain: tekan untuk buka penerangan di situ, tekan lagi untuk tutup.', 'The tip of the day in the Knowledge Centre is now a dropdown like the other articles: tap to open the explanation in place, tap again to close.'], 'g-kc'],
     ['2026-11-29', ['Bar bawah kini boleh dileret: seret jari ke kiri atau kanan, dan lepaskan di Rekod, Utama atau Dashboard.', 'The bottom bar can now be slid: drag your finger left or right and let go on Records, Home or Dashboard.'], 'g-rec'],
-    ['2026-11-29', ['Jadual Rekod: jam tidur kini berwarna ikut target — hijau dalam julat, merah bawah, biru lebih (sama macam carta tidur). Langkah hanya berwarna bila capai target harian.', 'Records table: sleep hours are now coloured by your target — green in range, red under, blue over (same as the sleep chart). Steps are coloured only when you reach your daily goal.'], 'g-rec'],
+    ['2026-11-29', ['Jadual Rekod: jam tidur kini berwarna ikut target — hijau dalam julat, merah bawah, biru lebih (sama macam carta tidur). Langkah dan minit brisk walk hanya berwarna bila capai target.', 'Records table: sleep hours are now coloured by your target — green in range, red under, blue over (same as the sleep chart). Steps and brisk-walk minutes are coloured only when you reach your goal.'], 'g-rec'],
     ['2026-11-29', ['Mod offline: kalau tiada internet, workout, rehat, tidur dan jalan disimpan dalam fon dulu dan dihantar sendiri bila online. Tanda "Belum sync" di bawah tunjuk berapa yang menunggu; tekan untuk cuba hantar sekarang.', 'Offline mode: with no internet, workouts, rest, sleep and walks are kept on the phone and send themselves once you are online. A "Not synced" tag at the bottom shows how many are waiting; tap it to try now.'], 'f-offline'],
     ['2026-11-29', ['Peringatan: hidupkan di Tetapan → Paparan. Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi.', 'Reminders: turn on in Settings → Display. A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged.'], 'g-set'],
     ['2026-11-29', ['Semak semula rekod lama (Tetapan → Lain-lain): betulkan sekali gus rekod yang kena bug pemilih masa dulu (minit dibaca sebagai saat). Salinan asal disimpan dalam DELETED (BACKUP).', 'Recheck old records (Settings → Other): fix all records hit by the old time-picker bug (minutes read as seconds) at once. Originals are copied to DELETED (BACKUP).'], 'f-review'],
