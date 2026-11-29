@@ -833,7 +833,7 @@
             var c = cacheGet(n, args); if (c !== null) { okFn(c); return; }
             fail(navigator.onLine === false ? 'Tiada internet' : 'Tak dapat sambung ke server (' + (j.net && j.net.message || j.net) + ')'); return;
           }
-          if (j.ok) { if (!WRITE_RE.test(n)) cacheSet(n, args, j.result); okFn(j.result); } else fail(j.error || 'Ralat tidak diketahui', j.auth);
+          if (j.ok) { if (/^appGet/.test(n)) cacheSet(n, args, j.result); okFn(j.result); }   // only reads are kept for offline else fail(j.error || 'Ralat tidak diketahui', j.auth);
         });
       };
     });
@@ -2835,6 +2835,7 @@
     if (v === true) v = 'dash'; else if (v === false || !VIEWS[v]) v = 'home';
     var prev = curView();
     $('homeBtn').classList.toggle('on', v === 'home'); $('recBtn').classList.toggle('on', v === 'rec'); $('dashBtn').classList.toggle('on', v === 'dash');
+    $('homeBtn').setAttribute('aria-selected', v === 'home'); $('recBtn').setAttribute('aria-selected', v === 'rec'); $('dashBtn').setAttribute('aria-selected', v === 'dash');
     $('homeBtn').parentNode.dataset.v = v;
     setTimeout(function () { try { paintWeekReport(); } catch (e) {} }, 0);
     setTimeout(function () { try { lordRecolor(); } catch (e) {} }, 420);
@@ -5598,7 +5599,7 @@
     'Streak terpanjang': 'Longest streak', 'streak semasa': 'current streak', 'streak terpanjang': 'longest streak',
     'Target default': 'Default target', 'Target tidur (jam)': 'Sleep target (hours)', 'Tarikh rehat': 'Rest date',
     'Tema': 'Theme', 'Terpanjang': 'Longest', 'Terpendek': 'Shortest', 'Tiada rekod dalam tempoh ini.': 'No records in this period.',
-    'Tidur': 'Sleep', 'Trend masa workout': 'Workout time trend', 'Tulisan besar': 'Large text', 'Bunyi butang': 'Button sounds', 'Kekuatan bunyi': 'Sound volume', 'Semak semula rekod lama': 'Recheck old records', 'Peringatan': 'Reminders', 'Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi. Keluar bila app dibuka atau masih terbuka di belakang': 'A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged. Shows when the app is open or still running in the background', 'Seret untuk kuatkan atau perlahankan': 'Drag to make it louder or softer', 'Bunyi lembut bila tekan butang dan bila simpan. Matikan untuk mod senyap': 'Soft sounds when you tap buttons and when you save. Turn off for silent mode', 'Tutup': 'Close',
+    'Tidur': 'Sleep', 'Trend masa workout': 'Workout time trend', 'Tulisan besar': 'Large text', 'Bunyi butang': 'Button sounds', 'Kekuatan bunyi': 'Sound volume', 'Auto (tiada rekod)': 'Auto (no record)', 'Diisi automatik: tiada workout atau rest direkod': 'Filled in automatically: no workout or rest logged', 'Semak semula rekod lama': 'Recheck old records', 'Peringatan': 'Reminders', 'Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi. Keluar bila app dibuka atau masih terbuka di belakang': 'A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged. Shows when the app is open or still running in the background', 'Seret untuk kuatkan atau perlahankan': 'Drag to make it louder or softer', 'Bunyi lembut bila tekan butang dan bila simpan. Matikan untuk mod senyap': 'Soft sounds when you tap buttons and when you save. Turn off for silent mode', 'Tutup': 'Close',
     'Ulang nama workout terakhir': 'Repeat last workout names', 'Warna kad': 'Card colour', 'Warna tulisan': 'Pen colour',
     'Warna': 'Colour', 'Warna tersuai': 'Custom colour', 'Simpan warna ini': 'Save this colour',
     'hari / minggu': 'days / week', 'minit': 'minutes', 'tempoh tidur dikira automatik': 'sleep time is worked out automatically',
