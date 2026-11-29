@@ -3369,6 +3369,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Ringkasan & cadangan di Sejarah tidur kini ada satu tip waktu tidur ikut prestasi kau (waktu tidur, tempoh tidur atau jadual tidur yang beri reps tertinggi). Tip bertukar secara rawak setiap kali dibuka.', 'Summary & tips under Sleep history now includes a bedtime tip based on your performance (the bedtime, sleep length or schedule that gives your highest reps). It changes at random each time.'], 'g-rec'],
     ['2026-11-29', ['Setiap History di Dashboard (Workout, Tidur, Jalan) kini ada ringkasan bilangan hari ikut kategori untuk tempoh yang dipilih (contoh: bawah 7j / 7–8j / lebih 8j / tiada rekod), dan Ringkasan & cadangan yang boleh dibuka, sama macam di Rekod.', 'Every History on the Dashboard (Workout, Sleep, Walk) now shows how many days fall in each band for the chosen range (e.g. under 7h / 7–8h / over 8h / not logged), plus a foldable Summary & tips like in Records.'], 'g-rec'],
     ['2026-11-27', ['Pembetulan: pemilih masa TARGET dan ACTUAL kini dibaca sebagai jam:minit (00:25 = 25 minit, 01:10 = 70 minit). Sebelum ni 00:25 dibaca sebagai 25 saat dan keluar amaran "out of range".', 'Fix: the TARGET and ACTUAL time pickers now read as hours:minutes (00:25 = 25 minutes, 01:10 = 70 minutes). Before, 00:25 was read as 25 seconds and showed an "out of range" warning.'], 'g-timer'],
     ['2026-11-26', ['Kesan pudar di atas bar bawah dinaikkan sedikit (3px).', 'The fade above the bottom bar now starts slightly higher (3px).'], 'g-rec'],
@@ -5175,6 +5176,39 @@
       '<div class="hsw"><div>' + tips.map(function (x) { return '<div class="hst2"><i class="hsi" style="color:' + tone[x[0]] + ';background:color-mix(in srgb,' + tone[x[0]] + ' 14%, transparent)">' + ic(x[1]) + '</i><div><b>' + x[2] + '</b><p>' + x[3] + '</p></div></div>'; }).join('') + '</div></div></div>' : '';
     return '<div class="hsum">' + cnt + fold + '</div>';
   }
+  // best bedtime for YOUR performance: compares workout reps after different bedtimes / sleep lengths (all history); one insight picked at random each time
+  function bedtimeTip() {
+    var en = S.lang === 'en', T = function (b, e) { return en ? e : b; }, SL = {};
+    (SLEEP_ALL || []).forEach(function (x) { if (x.h > 0) SL[x.d] = x; });
+    var P = []; (REC || []).forEach(function (x) { var sl = SL[x.date]; if (x.activity === 'Workout' && +x.reps > 0 && sl) P.push({ reps: +x.reps, bed: clockMin(sl.start), h: sl.h, wake: clockMin(sl.end) }); });
+    var fmt = function (m) { m = (m + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
+    var best = function (groups) {
+      var g = groups.map(function (q) { var a = P.filter(q.f).map(function (p) { return p.reps; }); return { lab: q.lab, n: a.length, av: a.length ? a.reduce(function (s2, v) { return s2 + v; }, 0) / a.length : 0 }; }).filter(function (q) { return q.n >= 2; });
+      if (g.length < 2) return null; g.sort(function (a, b) { return b.av - a.av; }); var lo2 = g[g.length - 1];
+      return { top: g[0], diff: lo2.av ? Math.round(100 * (g[0].av - lo2.av) / lo2.av) : 0, low: lo2 };
+    };
+    var bedN = function (p) { return p.bed === null ? null : (p.bed < 12 * 60 ? p.bed + 1440 : p.bed); };
+    var C = [];
+    var b1 = best([
+      { lab: T('sebelum 22:30', 'before 22:30'), f: function (p) { var b = bedN(p); return b !== null && b < 22.5 * 60; } },
+      { lab: '22:30–23:30', f: function (p) { var b = bedN(p); return b !== null && b >= 22.5 * 60 && b < 23.5 * 60; } },
+      { lab: '23:30–00:30', f: function (p) { var b = bedN(p); return b !== null && b >= 23.5 * 60 && b < 24.5 * 60; } },
+      { lab: T('lepas 00:30', 'after 00:30'), f: function (p) { var b = bedN(p); return b !== null && b >= 24.5 * 60; } }]);
+    if (b1 && b1.diff >= 5) C.push(['good', 'moon', T('Waktu tidur terbaik kau: ' + b1.top.lab, 'Your best bedtime: ' + b1.top.lab), T('Bila tidur ' + b1.top.lab + ', reps kau purata ' + b1.diff + '% lebih tinggi berbanding tidur ' + b1.low.lab + ' (' + Math.round(b1.top.av) + ' lawan ' + Math.round(b1.low.av) + ' reps).', 'When you go to bed ' + b1.top.lab + ', your reps are ' + b1.diff + '% higher on average than ' + b1.low.lab + ' (' + Math.round(b1.top.av) + ' vs ' + Math.round(b1.low.av) + ' reps).')]);
+    var b2 = best([
+      { lab: T('bawah 6j', 'under 6h'), f: function (p) { return p.h < 6; } }, { lab: '6–7j', f: function (p) { return p.h >= 6 && p.h < 7; } },
+      { lab: '7–8j', f: function (p) { return p.h >= 7 && p.h <= 8; } }, { lab: T('lebih 8j', 'over 8h'), f: function (p) { return p.h > 8; } }]);
+    if (b2 && b2.diff >= 5) C.push(['good', 'bed', T('Tempoh tidur terbaik kau: ' + b2.top.lab, 'Your best sleep length: ' + b2.top.lab.replace('j', 'h')), T('Lepas tidur ' + b2.top.lab + ', prestasi workout kau paling tinggi (purata ' + Math.round(b2.top.av) + ' reps).', 'After ' + b2.top.lab.replace('j', 'h') + ' of sleep your workouts are strongest (avg ' + Math.round(b2.top.av) + ' reps).')]);
+    var good = P.filter(function (p) { return p.bed !== null; }).sort(function (a, b) { return b.reps - a.reps; }).slice(0, Math.max(2, Math.ceil(P.length / 3)));
+    if (good.length >= 2 && P.length >= 4) {
+      var mb = Math.round(good.reduce(function (a, p) { return a + bedN(p); }, 0) / good.length / 15) * 15, wk = good.filter(function (p) { return p.wake !== null; }), mw = wk.length ? Math.round(wk.reduce(function (a, p) { return a + p.wake; }, 0) / wk.length / 15) * 15 : null;
+      C.push(['info', 'clock', T('Jadual tidur ideal kau', 'Your ideal sleep schedule'), T('Pada hari prestasi terbaik, kau biasanya tidur sekitar ' + fmt(mb) + (mw !== null ? ' dan bangun sekitar ' + fmt(mw) : '') + '. Cuba ikut jadual ni sebelum hari workout.', 'On your best days you usually sleep around ' + fmt(mb) + (mw !== null ? ' and wake around ' + fmt(mw) : '') + '. Try this schedule before workout days.')]);
+    }
+    if (!C.length) C = [
+      ['info', 'moon', T('Cari waktu tidur terbaik kau', 'Find your best bedtime'), T('Rekod tidur dan workout beberapa minggu lagi — app akan cadangkan waktu tidur yang beri prestasi terbaik untuk kau.', 'Log sleep and workouts for a few more weeks — the app will suggest the bedtime that gives you your best performance.')],
+      ['info', 'clock', T('Tip waktu tidur', 'Bedtime tip'), T('Kebanyakan orang dewasa paling segar bila tidur antara 22:00–23:00. Cuba seminggu dan lihat beza reps kau.', 'Most adults feel freshest sleeping between 22:00 and 23:00. Try it for a week and watch your reps.')]];
+    return C[Math.floor(Math.random() * C.length)];
+  }
   function sleepHeatSum(L, days, from, to) {
     var en = S.lang === 'en', T = function (b, e) { return en ? e : b; }, lo = slLo(), hi = slHi();
     var sh = L.filter(function (x) { return x.h < lo; }).length, ok = L.filter(function (x) { return x.h >= lo && x.h <= hi; }).length, lg = L.filter(function (x) { return x.h > hi; }).length, miss = Math.max(0, days - L.length);
@@ -5192,6 +5226,7 @@
       if (bt.length >= 4) tips.push(sd > 60 ? ['watch', 'clock', T('Waktu tidur tak tetap', 'Irregular bedtime'), T('Beza waktu tidur kau lebih kurang ' + Math.round(sd) + ' minit. Waktu yang tetap bantu tidur lebih lena.', 'Your bedtime varies by about ' + Math.round(sd) + ' minutes. A steady time helps you sleep better.')]
         : ['good', 'clock', T('Waktu tidur konsisten', 'Steady bedtime'), T('Waktu tidur kau tetap (beza ±' + Math.round(sd) + ' minit). Bagus!', 'Your bedtime is steady (±' + Math.round(sd) + ' min). Nice!')]);
     }
+    try { var bt2 = bedtimeTip(); if (bt2) tips.push(bt2); } catch (e) {}
     if (miss) tips.push(['info', 'alert', T(miss + ' malam tiada rekod', miss + ' nights not logged'), T('Isi tidur setiap pagi supaya purata lebih tepat.', 'Log sleep each morning so the averages are accurate.')]);
     return { counts: [[T('bawah ' + lo + 'j', 'under ' + lo + 'h'), '#ef4444', sh], [slTxt(), '#22c55e', ok], [T('lebih ' + hi + 'j', 'over ' + hi + 'h'), '#3b82f6', lg], [T('tiada rekod', 'not logged'), 'var(--soft)', miss]], tips: tips };
   }
