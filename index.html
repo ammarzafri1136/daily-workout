@@ -1790,8 +1790,8 @@
   // TARGET / ACTUAL use the phone's own time picker, read as minutes : seconds (max 23:59)
   function syncDurPick(id) {
     var pk = $(id + 'Pick'); if (!pk) return;
-    var p = durParts($(id).value);
-    pk.value = p && p.m <= 23 && p.s <= 59 ? ('0' + p.m).slice(-2) + ':' + ('0' + p.s).slice(-2) : '';
+    var p = durParts($(id).value);   // the phone's clock picker reads naturally as hours : minutes, so 00:25 = 25 minutes, 01:10 = 70 minutes
+    pk.value = p && p.m < 24 * 60 ? ('0' + Math.floor(p.m / 60)).slice(-2) + ':' + ('0' + (p.m % 60)).slice(-2) : '';
   }
   function wireDur(id) {
     var el = $(id);
@@ -1804,12 +1804,12 @@
     var pk = $(id + 'Pick');
     if (pk) {
       var fromPick = function () {
-        if (!pk.value) { el.value = ''; } else { var q = pk.value.split(':'); el.value = (+q[0]) + ':' + q[1]; }
+        if (!pk.value) { el.value = ''; } else { var q = pk.value.split(':'); el.value = ((+q[0]) * 60 + (+q[1])) + ':00'; }
         el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
       };
       pk.addEventListener('input', fromPick); pk.addEventListener('change', fromPick);
       pk.addEventListener('click', function () {
-        if (!pk.value && id === 'actual') { var t = durParts($('target').value); if (t && t.m <= 23) pk.value = ('0' + t.m).slice(-2) + ':' + ('0' + t.s).slice(-2); }
+        if (!pk.value && id === 'actual') { var t = durParts($('target').value); if (t && t.m < 24 * 60) pk.value = ('0' + Math.floor(t.m / 60)).slice(-2) + ':' + ('0' + (t.m % 60)).slice(-2); }
         try { if (pk.showPicker) pk.showPicker(); } catch (e) {}
       });
       return;
@@ -1974,6 +1974,7 @@
     var any = card.rows.some(function (r) { return r.name || r.cells.some(Boolean); });
     if (!any) { show('bad', 'Isi sekurang-kurangnya satu baris workout.'); return; }
     if (durBad($('target').value) || durBad($('actual').value)) { show('bad', 'Saat mesti 0–59.'); return; }
+    var ap = durParts($('actual').value); if (ap && ap.m * 60 + ap.s < 30) { show('bad', 'Masa actual terlalu pendek (bawah 30 saat). Pilih jam:minit, contoh 00:25 = 25 minit.'); return; }
     if (!card.date) { $('date').classList.add('bad'); show('bad', 'Tarikh tak sah. Guna format dd/mm/yyyy, contoh 23/11/2026.'); return; }
     if (EDIT && EDIT.kind === 'workout') {
       busy(true); show('warn', 'Menyimpan perubahan…');
@@ -3353,6 +3354,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-27', ['Pembetulan: pemilih masa TARGET dan ACTUAL kini dibaca sebagai jam:minit (00:25 = 25 minit, 01:10 = 70 minit). Sebelum ni 00:25 dibaca sebagai 25 saat dan keluar amaran "out of range".', 'Fix: the TARGET and ACTUAL time pickers now read as hours:minutes (00:25 = 25 minutes, 01:10 = 70 minutes). Before, 00:25 was read as 25 seconds and showed an "out of range" warning.'], 'g-timer'],
     ['2026-11-26', ['Kesan pudar di atas bar bawah dinaikkan sedikit (3px).', 'The fade above the bottom bar now starts slightly higher (3px).'], 'g-rec'],
     ['2026-11-26', ['Jadual Rekod: lajur Aktiviti kini hanya Workout atau Rehat. Kalau kau buat 2 sesi workout sehari, setiap sesi dapat baris sendiri (Sesi 1, Sesi 2) — tekan untuk lihat sesi tu sahaja. Bila ada lagi isi di bawah, kandungan kini pudar di belakang bar bawah.', 'Records table: the Activity column now shows only Workout or Rest. Two workouts on one day get a row each (Session 1, Session 2) — tap one to see just that session. When there is more to scroll, content now fades out behind the bottom bar.'], 'g-rec'],
     ['2026-11-25', ['Slider Kekuatan bunyi di Tetapan → Paparan (bawah Bunyi butang). 50% = kuat sekarang; seret ke 100% untuk lebih kuat. Bunyi contoh dimainkan bila kau lepas slider.', 'Sound volume slider in Settings → Display (under Button sounds). 50% = the current level; drag to 100% for louder. A sample plays when you let go.'], 'g-set'],
@@ -5290,7 +5292,7 @@
     'Belum ada rekod tidur. Isi di bahagian Sleep Tracker (Home).': 'No sleep records yet. Fill in the Sleep Tracker on Home.',
     'Tiada rekod tidur dalam tempoh ini.': 'No sleep records in this period.', 'Edit dibatalkan.': 'Edit cancelled.',
     'Menyimpan perubahan…': 'Saving changes…', 'Isi sekurang-kurangnya satu baris workout.': 'Fill in at least one workout row.',
-    'Isi waktu tidur dan waktu bangun.': 'Enter your bedtime and wake time.', 'Saat mesti 0–59.': 'Seconds must be 0–59.',
+    'Isi waktu tidur dan waktu bangun.': 'Enter your bedtime and wake time.', 'Masa actual terlalu pendek (bawah 30 saat). Pilih jam:minit, contoh 00:25 = 25 minit.': 'Actual time is too short (under 30 seconds). Pick hours:minutes, e.g. 00:25 = 25 minutes.', 'Saat mesti 0–59.': 'Seconds must be 0–59.',
     'Tarikh bangun tak sah. Guna dd/mm/yyyy.': 'Invalid wake-up date. Use dd/mm/yyyy.',
     'Tarikh rehat tak sah. Guna format dd/mm/yyyy.': 'Invalid rest date. Use dd/mm/yyyy.',
     'Tarikh tak sah. Guna format dd/mm/yyyy, contoh 23/11/2026.': 'Invalid date. Use dd/mm/yyyy, e.g. 23/11/2026.',
