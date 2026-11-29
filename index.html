@@ -595,7 +595,7 @@
   .ih.go .zz { animation:zzz 1.6s ease-in-out }   /* bed */
   @media (prefers-reduced-motion: reduce) { .ih.go * { animation:none !important } }
 </style>
-<script src="https://cdn.lordicon.com/lordicon.js" defer></script>
+<script src="lord/lordicon.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -770,6 +770,8 @@
     <label class="switch"><input type="checkbox" id="optSound"><span></span></label></div>
   <div class="row volrow"><div>Kekuatan bunyi<small>Seret untuk kuatkan atau perlahankan</small></div>
     <div class="vol"><input type="range" id="optVol" min="5" max="100" step="5" aria-label="Kekuatan bunyi"><b id="optVolTx">50%</b></div></div>
+  <div class="row"><div>Peringatan<small>Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi. Keluar bila app dibuka atau masih terbuka di belakang</small></div>
+    <label class="switch"><input type="checkbox" id="optRemind"><span></span></label></div>
 
   <h4>Kad baru</h4>
   <div class="row"><div>Sasaran mingguan<small>Bilangan workout seminggu (Ahad–Sabtu)</small></div>
@@ -797,7 +799,7 @@
     <div class="mm"><input id="optStride" inputmode="numeric" maxlength="3" placeholder="75" aria-label="Panjang langkah (cm)">cm</div></div>
 
   <h4>Lain-lain</h4>
-  <div class="links"><a id="optSheet" href="#" target="_blank">Buka Sheet &amp; Dashboard</a></div>
+  <div class="links"><a id="optSheet" href="#" target="_blank">Buka Sheet &amp; Dashboard</a><button type="button" id="optRecheck">Semak semula rekod lama</button></div>
   <p class="credit">Icons by <a href="https://lordicon.com" target="_blank" rel="noopener">Lordicon.com</a></p>
   <p class="credit">Exercise illustrations: <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide</a> by Bryl Lim, based on <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
   <div class="links" style="margin-top:8px"><button type="button" id="optReset">↺ Set semula tetapan</button></div>
@@ -806,7 +808,7 @@
 <script>
   // ---------------- Data link: Apps Script page (google.script.run) or hosted app (fetch to /exec) ----------------
   var API_URL = 'https://script.google.com/macros/s/AKfycbxxCfawx8eZZt6WlNmhuAUGfv3yYw6QV6UTg2yXTeumh5iXrUNXzj4Js4Jejaz_3c4l/exec';
-  var API_NAMES = ['appSaveWorkout', 'appSaveRest', 'appGetRecent', 'appGetDashboard', 'appGetDay', 'appDeleteEntry', 'appUpdateWorkout', 'appUpdateRest', 'appSaveSleep', 'appDeleteSleep', 'appSaveWalk', 'appDeleteWalk'];
+  var API_NAMES = ['appSaveWorkout', 'appSaveRest', 'appGetRecent', 'appGetDashboard', 'appGetDay', 'appDeleteEntry', 'appUpdateWorkout', 'appUpdateRest', 'appSaveSleep', 'appDeleteSleep', 'appSaveWalk', 'appDeleteWalk', 'appRecheckReview'];
   function apiKey() { try { return localStorage.getItem('dw-key') || ''; } catch (e) { return ''; } }
   function inAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
   function RUN() {
@@ -824,14 +826,65 @@
           }).api(apiKey(), n, args);
           return;
         }
-        fetch(API_URL, { method: 'POST', body: JSON.stringify({ key: apiKey(), fn: n, args: args }), redirect: 'follow' })
-          .then(function (r) { return r.json(); })
-          .then(function (j) { if (j && j.ok) okFn(j.result); else fail((j && j.error) || 'Ralat tidak diketahui', j && j.auth); })
-          .catch(function (e) { fail(navigator.onLine === false ? 'Tiada internet' : 'Tak dapat sambung ke server (' + (e && e.message || e) + ')'); });
+        apiPost(n, args).then(function (j) {
+          if (j.net) {   // no connection: queue writes, serve reads from the last copy
+            if (WRITE_RE.test(n)) { var q = qGet(); q.push({ fn: n, args: args, t: Date.now() }); qSet(q); okFn({ ok: true, status: 'SUCCESS', queued: true, message: enL() ? 'Saved on this phone (not synced yet). It will send itself when you are online.' : 'Disimpan dalam fon (belum sync). Akan dihantar sendiri bila ada internet.' }); return; }
+            var c = cacheGet(n, args); if (c !== null) { okFn(c); return; }
+            fail(navigator.onLine === false ? 'Tiada internet' : 'Tak dapat sambung ke server (' + (j.net && j.net.message || j.net) + ')'); return;
+          }
+          if (j.ok) { if (!WRITE_RE.test(n)) cacheSet(n, args, j.result); okFn(j.result); } else fail(j.error || 'Ralat tidak diketahui', j.auth);
+        });
       };
     });
     return o;
   }
+  // ---- offline: writes wait in dw-queue and send in order when back online; reads fall back to dw-c:<fn><args> ----
+  var WRITE_RE = /^app(Save|Update|Delete)/, FLUSHING = false;
+  function enL() { try { return JSON.parse(localStorage.getItem('dw-settings') || '{}').lang === 'en'; } catch (e) { return false; } }
+  function apiPost(n, args) {   // resolves {ok,result} | {ok:false,error,auth} | {net:error} — never rejects
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify({ key: apiKey(), fn: n, args: args }), redirect: 'follow' })
+      .then(function (r) { return r.json().then(function (j) { return j || {}; }, function () { return { ok: false, error: 'Balasan server tak sah (' + r.status + ')' }; }); },
+            function (e) { return { net: e || 'offline' }; });
+  }
+  function qGet() { try { return JSON.parse(localStorage.getItem('dw-queue') || '[]'); } catch (e) { return []; } }
+  function qSet(q) { try { localStorage.setItem('dw-queue', JSON.stringify(q)); } catch (e) {} paintSync(); }
+  function cacheGet(n, a) { try { var v = localStorage.getItem('dw-c:' + n + JSON.stringify(a)); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function cacheSet(n, a, v) { try { localStorage.setItem('dw-c:' + n + JSON.stringify(a), JSON.stringify(v)); } catch (e) {} }
+  function paintSync() {
+    var p = document.getElementById('syncPill'); if (!p) return;
+    var n = qGet().length, off = navigator.onLine === false, en = enL();
+    p.hidden = !n && !off;
+    p.textContent = n ? (en ? 'Not synced · ' : 'Belum sync · ') + n : (en ? 'Offline' : 'Tiada internet');
+  }
+  function flushQueue() {
+    if (FLUSHING || inAppsScript() || navigator.onLine === false || !apiKey()) return;
+    var q = qGet(); if (!q.length) return paintSync();
+    FLUSHING = true; var skipped = [];
+    (function next() {
+      var it = qGet()[0];
+      if (!it) { FLUSHING = false; return done(); }
+      apiPost(it.fn, it.args).then(function (j) {
+        if (j.net) { FLUSHING = false; return paintSync(); }               // still offline: try again later
+        if (j.auth) { FLUSHING = false; askKey(true); return paintSync(); } // keep the queue until the key is fixed
+        var r = j.ok ? j.result : null;
+        if (!j.ok || (r && (r.ok === false || r.exists))) skipped.push((it.args[0] && it.args[0].date ? it.args[0].date + ': ' : '') + ((r && r.message) || j.error || it.fn));
+        var q2 = qGet(); q2.shift(); qSet(q2); next();
+      });
+    })();
+    function done() {
+      paintSync();
+      var en = enL();
+      if (typeof show === 'function') show(skipped.length ? 'warn' : 'ok', skipped.length ? (en ? 'Synced, but these were not saved:' : 'Dah sync, tapi yang ni tak disimpan:') : (en ? '✔ Offline records synced.' : '✔ Rekod offline dah dihantar.'), skipped);
+      try { loadRecent(); loadSleepAll(); if (DASH) loadDash(); } catch (e) {}
+    }
+  }
+  window.addEventListener('online', function () { paintSync(); flushQueue(); });
+  window.addEventListener('offline', paintSync);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) flushQueue(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    var p = document.createElement('button'); p.type = 'button'; p.id = 'syncPill'; p.hidden = true; p.onclick = flushQueue;
+    document.body.appendChild(p); paintSync(); setTimeout(flushQueue, 1500);
+  });
   // One-time key prompt (the key is kept only on this device)
   function askKey(wrong) {
     if (document.getElementById('keyGate')) return;
@@ -849,6 +902,10 @@
   document.addEventListener('DOMContentLoaded', function () { if (!apiKey()) askKey(false); });
 </script>
 <style>
+  #syncPill { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(98px + env(safe-area-inset-bottom)); z-index:60; border:0; border-radius:999px; padding:6px 14px; font-family:inherit; font-size:12px; font-weight:600; background:var(--ink,#111); color:var(--paper,#fff); opacity:.88; }
+  #syncPill[hidden] { display:none; }
+  #optRecheck { border:2px solid var(--line) !important; background:none !important; color:var(--ink) !important; font-weight:700; }
+  #optRecheck.arm { border-color:var(--accent) !important; color:var(--accent) !important; }
   #keyGate { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:20px; }
   #keyGate .kg { background:var(--paper,#fff); color:var(--ink,#111); border-radius:20px; padding:20px; width:min(360px,100%); box-shadow:0 20px 50px rgba(0,0,0,.3); }
   #keyGate b { font-size:20px; } #keyGate p { font-size:14px; color:var(--muted,#666); line-height:1.4; }
@@ -1514,6 +1571,15 @@
   .ih-trophy .tro { transform-box:view-box; transform-origin:12px 20px; animation:troBob 2.2s ease-in-out infinite; }
   .ih-trophy .tsh { opacity:0; animation:troShine 2.2s ease-in-out infinite; }
   .pbl { display:flex; flex-direction:column; gap:6px; }
+  .achs { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+  .achg { position:relative; display:flex; align-items:center; gap:8px; padding:10px 12px 14px; border-radius:12px; background:var(--tile); font-size:14px; overflow:hidden; }
+  .achg span { flex:1; } .achg b { font-size:13px; } .achg .ico { width:16px; height:16px; color:var(--accent); }
+  .achg i { position:absolute; left:12px; right:12px; bottom:6px; height:4px; border-radius:2px; background:var(--line); }
+  .achg i::after { content:''; position:absolute; inset:0 auto 0 0; width:var(--p); border-radius:2px; background:var(--accent); }
+  .achg.done b { color:var(--accent); }
+  .achl { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .achb { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border-radius:999px; background:var(--tile); color:var(--muted); font-size:12px; font-weight:600; opacity:.8; }
+  .achb.on { opacity:1; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--accent); } .achb .ico { width:14px; height:14px; } .achb.on .ico { color:var(--accent); }
   .pbr { display:flex !important; align-items:center; gap:8px; width:100% !important; height:auto !important; padding:10px 12px !important; border-radius:12px !important;
     background:var(--tile) !important; border:0 !important; box-shadow:none !important; color:var(--ink) !important; text-align:left; font:inherit; }
   .pbr .pbn { flex:1; min-width:0; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -2095,7 +2161,7 @@
         row.innerHTML = '<span class="dtd"><b>' + p[2] + '/' + p[1] + '</b><small>' + (en ? esc(shortDay(x.date)) : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'][new Date(x.date + 'T00:00:00').getDay()]) + '</small></span>' +
           '<span class="dta">' + (act ? '<em class="' + cls + '">' + act + '</em>' : '') + (ns > 1 ? '<small>' + (en ? 'Session ' : 'Sesi ') + (si + 1) + '</small>' : '') + (si === 0 && x.review === 'Needs Review' ? '<small class="flag">' + ic('alert') + (en ? 'review' : 'semak') + '</small>' : '') + '</span>' +
           '<span class="dtw">' + (!isW ? dash : ns > 1 ? (sw ? '<b>' + sw.reps + '</b><small>' + sw.ex + (en ? ' ex' : ' lat.') + '</small>' : '<small>…</small>') : '<b>' + x.reps + '</b><small>' + x.exercises + (en ? ' ex' : ' lat.') + '</small>') + '</span>' +
-          '<span class="dts">' + (si === 0 && sl ? esc(sl) : dash) + '</span>' +
+          '<span class="dts"' + (si === 0 && slm ? ' style="color:' + sleepColor(slm / 60) + '"' : '') + '>' + (si === 0 && sl ? esc(sl) : dash) + '</span>' +   // under = red, in range = green, over = blue (same as the sleep chart)
           '<span class="dtk">' + (si === 0 && wk ? fmtN(wTot(wk)) : dash) + '</span>' +
           '<span class="dtb">' + (si === 0 && wk && isBrisk(wk) ? wk.min + 'm' : dash) + '</span>';
         box.appendChild(row);
@@ -3210,6 +3276,7 @@
 
   // ---------------- Lordicon (free CDN icons) for the everyday UI icons ----------------
   // Our own SVGs stay as the fallback: they are swapped only once the Lordicon player has loaded (offline = old icons).
+  var LORD_BASE = 'lord/';   // the Pages build points this (and lordicon.js) at the self-hosted copies in lord/
   var LORD = [
     ['#homeBtn .ih-home', 'cnpvyndp', 'button'],        // system-regular-41-home
     ['#recBtn .ih-rec', 'nocovwne', 'button'],          // 56-document-outline (verified)
@@ -3231,7 +3298,7 @@
         if (svg.dataset.lord) return;
         var r = svg.getBoundingClientRect(), cs0 = getComputedStyle(svg), w = Math.round(r.width) || parseFloat(cs0.width) || 18, h = Math.round(r.height) || parseFloat(cs0.height) || 18, col = toHex(lordColor(svg.parentNode));
         var li = document.createElement('lord-icon');
-        li.setAttribute('src', 'https://cdn.lordicon.com/' + m[1] + '.json');
+        li.setAttribute('src', LORD_BASE + m[1] + '.json');
         li.setAttribute('trigger', 'hover'); li.setAttribute('target', m[2]);
         li.setAttribute('colors', 'primary:' + col + ',secondary:' + col);
         li.className = 'lord'; li.style.width = w + 'px'; li.style.height = h + 'px';
@@ -3314,6 +3381,37 @@
   function pbSeen() { try { return JSON.parse(localStorage.getItem('dw-pbseen') || '{}') || {}; } catch (e) { return {}; } }
   function pbKey(o) { return o.id ? 'k:' + o.id + '|' + o.v + '|' + o.d : 'w:' + o.n + '|' + o.best + '|' + o.bd; }
   function pbMarkSeen(o) { var m = pbSeen(); m[pbKey(o)] = 1; try { localStorage.setItem('dw-pbseen', JSON.stringify(m)); } catch (e) {} try { paintPBBtn(); } catch (e) {} }
+  // ---------------- Monthly challenge + milestone badges (computed from records, nothing stored) ----------------
+  function achHtml() {
+    var en = S.lang === 'en', T = function (bm, e) { return en ? e : bm; }, t = REC_TODAY || todayKey(), mo = t.slice(0, 7);
+    var wDays = {}; (REC || []).forEach(function (x) { if (x.activity === 'Workout') wDays[x.date] = 1; });
+    var nW = Object.keys(wDays).length, nWm = Object.keys(wDays).filter(function (d) { return d.slice(0, 7) === mo; }).length;
+    var SL = SLEEP_ALL || [], nSm = SL.filter(function (x) { return x.d.slice(0, 7) === mo && x.h >= slLo(); }).length;
+    var WL = WALK_ALL || [], bMin = WL.filter(function (x) { return x.d.slice(0, 7) === mo && isBrisk(x); }).reduce(function (q, x) { return q + (+x.min || 0); }, 0);
+    var steps = WL.reduce(function (q, x) { return q + wTot(x); }, 0), best = +($('best') && $('best').textContent) || 0;
+    var goals = [
+      ['dumbbell', T('Hari workout', 'Workout days'), nWm, (S.weekGoal || 4) * 4],
+      ['moon', T('Malam tidur cukup', 'Nights with enough sleep'), nSm, 20],
+      ['walk', T('Minit brisk walk', 'Brisk-walk minutes'), bMin, 600]
+    ];
+    var bar = function (g) { var pc = Math.min(100, Math.round(g[2] / g[3] * 100)); return '<div class="achg' + (pc >= 100 ? ' done' : '') + '">' + ic(g[0]) + '<span>' + g[1] + '</span><b>' + fmtN(g[2]) + '/' + fmtN(g[3]) + '</b><i style="--p:' + pc + '%"></i></div>'; };
+    // each ladder: the highest earned step is shown in colour, the next one faded
+    var ladders = [
+      ['dumbbell', [10, 25, 50, 100, 200], nW, T(' workout', ' workouts')],
+      ['flame', [7, 14, 30, 60], best, T(' hari streak', '-day streak')],
+      ['walk', [100000, 250000, 500000, 1000000], steps, T(' langkah', ' steps')],
+      ['moon', [30, 100, 200], SL.length, T(' malam direkod', ' nights logged')]
+    ];
+    var badges = [];
+    ladders.forEach(function (L) {
+      var got = L[1].filter(function (v) { return L[2] >= v; }), next = L[1].filter(function (v) { return L[2] < v; })[0];
+      var lbl = function (v) { return (v >= 1000 ? fmtN(v / 1000) + 'k' : v) + L[3]; };
+      if (got.length) badges.push('<span class="achb on">' + ic(L[0]) + lbl(got[got.length - 1]) + '</span>');
+      if (next) badges.push('<span class="achb" title="' + fmtN(L[2]) + '/' + fmtN(next) + '">' + ic(L[0]) + lbl(next) + '</span>');
+    });
+    return '<div class="grp pbg">' + ic('cal') + T('Cabaran bulan ini', 'This month’s challenge') + '</div><div class="achs">' + goals.map(bar).join('') + '</div>' +
+      '<div class="grp pbg">' + ic('trophy') + T('Lencana', 'Badges') + '</div><div class="achl">' + badges.join('') + '</div>';
+  }
   function openPBList() {
     DBACK = openPBList; var SEEN = pbSeen();
     var en = S.lang === 'en', L = pbList(), t = REC_TODAY || todayKey();
@@ -3330,7 +3428,8 @@
         return '<button type="button" class="pbr" data-i="' + i + '"><span class="pbn">' + esc(o.n) + (fresh ? '<em>' + (en ? 'NEW' : 'BARU') + '</em>' : '') + '</span>' +
           '<span class="pbv"><b>' + fmtV(o.best, o.sec) + '</b><small>' + (o.sec ? '' : ' reps') + (o.kg ? ' · ' + o.kg + 'kg' : '') + ' · ' + o.bd.slice(8) + '/' + o.bd.slice(5, 7) + '</small></span>' + ic('right', 'pbgo') + '</button>';
       }).join('') + '</div>';
-    $('dBody').innerHTML = '<div class="kl tip">' + body + walkHtml + '</div>';
+    var ach = ''; try { ach = achHtml(); } catch (e) {}
+    $('dBody').innerHTML = '<div class="kl tip">' + ach + body + walkHtml + '</div>';
     [].forEach.call($('dBody').querySelectorAll('.pbr[data-i]'), function (b) { b.onclick = function () { pbMarkSeen(L[+b.dataset.i]); openPB(L[+b.dataset.i], true); }; });
     [].forEach.call($('dBody').querySelectorAll('.pbr[data-w]'), function (b) { b.onclick = function () { pbMarkSeen(WP[+b.dataset.w]); openWalkPB(WP[+b.dataset.w]); }; });
     $('detail').classList.add('on'); $('detailBg').classList.add('on');
@@ -3375,6 +3474,12 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Jadual Rekod: jam tidur kini berwarna ikut target — hijau dalam julat, merah bawah, biru lebih (sama macam carta tidur).', 'Records table: sleep hours are now coloured by your target — green in range, red under, blue over (same as the sleep chart).'], 'g-rec'],
+    ['2026-11-29', ['Mod offline: kalau tiada internet, workout, rehat, tidur dan jalan disimpan dalam fon dulu dan dihantar sendiri bila online. Tanda "Belum sync" di bawah tunjuk berapa yang menunggu; tekan untuk cuba hantar sekarang.', 'Offline mode: with no internet, workouts, rest, sleep and walks are kept on the phone and send themselves once you are online. A "Not synced" tag at the bottom shows how many are waiting; tap it to try now.'], 'f-offline'],
+    ['2026-11-29', ['Peringatan: hidupkan di Tetapan → Paparan. Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi.', 'Reminders: turn on in Settings → Display. A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged.'], 'g-set'],
+    ['2026-11-29', ['Semak semula rekod lama (Tetapan → Lain-lain): betulkan sekali gus rekod yang kena bug pemilih masa dulu (minit dibaca sebagai saat). Salinan asal disimpan dalam DELETED (BACKUP).', 'Recheck old records (Settings → Other): fix all records hit by the old time-picker bug (minutes read as seconds) at once. Originals are copied to DELETED (BACKUP).'], 'f-review'],
+    ['2026-11-29', ['Cabaran bulan ini dan lencana kini ada di atas senarai Personal Best (butang trofi).', 'This month’s challenge and badges now sit at the top of Personal Best (trophy button).'], 'g-pb'],
+    ['2026-11-29', ['Laporan minggu lepas: PB hanya dikira bila ia pecahkan rekod lama, bukan kali pertama buat latihan tu.', 'Last-week report: a PB only counts when it beats an earlier record, not the first time you do an exercise.'], 'g-rec'],
     ['2026-11-29', ['Pilih tahun: tekan Custom (di Rekod atau Dashboard) dan tekan tahun di tengah atas (contoh 2026) untuk lihat data sepanjang tahun tu. Anak panah tukar tahun.', 'Pick a year: tap Custom (in Records or the Dashboard) and tap the year at the top (e.g. 2026) to see that whole year. The arrows switch year.'], 'g-rec'],
     ['2026-11-29', ['Ringkasan & cadangan di Sejarah tidur kini ada satu tip waktu tidur ikut prestasi kau (waktu tidur, tempoh tidur atau jadual tidur yang beri reps tertinggi). Tip bertukar secara rawak setiap kali dibuka.', 'Summary & tips under Sleep history now includes a bedtime tip based on your performance (the bedtime, sleep length or schedule that gives your highest reps). It changes at random each time.'], 'g-rec'],
     ['2026-11-29', ['Setiap History di Dashboard (Workout, Tidur, Jalan) kini ada ringkasan bilangan hari ikut kategori untuk tempoh yang dipilih (contoh: bawah 7j / 7–8j / lebih 8j / tiada rekod), dan Ringkasan & cadangan yang boleh dibuka, sama macam di Rekod.', 'Every History on the Dashboard (Workout, Sleep, Walk) now shows how many days fall in each band for the chosen range (e.g. under 7h / 7–8h / over 8h / not logged), plus a foldable Summary & tips like in Records.'], 'g-rec'],
@@ -3491,7 +3596,8 @@
       T('Masa SEBENAR digunakan untuk “Masa workout” dalam Records dan Dashboard.', 'ACTUAL time feeds “Workout time” in Records and the Dashboard.')]), ['timer', T('Pergi ke timer', 'Go to timer')], 'timer masa actual sebenar');
     add('g-pb', 'guide', T('Personal Best & streak', 'Personal Best & streak'), ul([
       T('Butang <b>trofi</b> di atas: rekod terbaik setiap latihan dan rekod brisk walk. Titik merah = ada rekod baru (7 hari) yang belum kau buka. Tanda BARU hilang lepas kau buka rekod tu, dan titik hilang bila semua dah dibuka.', 'The <b>trophy</b> button at the top: your best for each exercise and your brisk-walk records. Red dot = a new record (last 7 days) you haven’t opened yet. The NEW tag goes once you open that record, and the dot goes once you’ve opened them all.'),
-      T('Cip <b>api</b> sebelahnya: streak workout semasa dan terbaik — tekan untuk detail.', 'The <b>flame</b> chip beside it: current and best workout streak — tap for details.')]), ['pb', T('Buka Personal Best', 'Open Personal Best')], 'pb trophy trofi streak');
+      T('Cip <b>api</b> sebelahnya: streak workout semasa dan terbaik — tekan untuk detail.', 'The <b>flame</b> chip beside it: current and best workout streak — tap for details.'),
+      T('Di atas senarai trofi: <b>Cabaran bulan ini</b> (hari workout = sasaran mingguan × 4, 20 malam tidur cukup, 600 minit brisk walk) dan <b>Lencana</b> (jumlah workout, streak terbaik, jumlah langkah, malam direkod). Lencana berwarna = dah dapat, pudar = seterusnya.', 'At the top of the trophy list: <b>This month’s challenge</b> (workout days = weekly goal × 4, 20 nights of enough sleep, 600 brisk-walk minutes) and <b>Badges</b> (total workouts, best streak, total steps, nights logged). Coloured = earned, faded = next.')]), ['pb', T('Buka Personal Best', 'Open Personal Best')], 'pb trophy trofi streak');
     add('g-kc', 'guide', T('Guna Knowledge Centre', 'Using the Knowledge Centre'), ul([
       T('Tekan butang <b>?</b> di atas. Cari apa-apa (cth. tidur, plank) di kotak carian, atau pilih satu topik. Dalam topik, tekan tajuk artikel untuk buka di situ (dropdown); tekan lagi untuk tutup.', 'Tap the <b>?</b> button at the top. Search anything (e.g. sleep, plank) or pick a topic. Inside a topic, tap an article title to open it in place (dropdown); tap again to close.'),
       T('<b>Petua hari ini</b> berubah setiap hari ikut data kau.', 'The <b>tip of the day</b> changes daily based on your data.'),
@@ -3506,6 +3612,7 @@
       T('Tekan mana-mana hari untuk lihat, ubah atau padam rekod. Data yang dipadam disalin dulu ke tab <b>DELETED (BACKUP)</b> dalam Google Sheet.', 'Tap any day to view, edit or delete it. Deleted data is first copied to the <b>DELETED (BACKUP)</b> tab in the Google Sheet.')]), ['dash', T('Buka Dashboard', 'Open Dashboard')], 'records dashboard carta chart');
     add('g-set', 'guide', T('Tema, bahasa & tetapan', 'Theme, language & settings'), ul([
       T('Butang bahasa di atas: tukar BM / English. Ikon gear: tulisan besar, sasaran (workout seminggu, tidur, langkah, minit brisk walk, panjang langkah).', 'The language button at the top switches BM / English. Gear icon: large text, goals (workouts a week, sleep, steps, brisk-walk minutes, stride length).'),
+      T('<b>Peringatan</b> (Paparan): notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi. Chrome akan minta kebenaran notifikasi. Notifikasi keluar bila app dibuka atau masih terbuka di belakang, sekali sehari setiap satu.', '<b>Reminders</b> (Display): a notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged. Chrome asks for notification permission. They show when the app is open or still running in the background, once a day each.'),
       T('Gabungan warna sedia ada, atau <b>Custom</b> untuk pilih warna setiap aktiviti, butang dan panel.', 'Ready-made colour combos, or <b>Custom</b> to choose colours for each activity, buttons and panels.'),
       T('Ikon bulan/matahari: mod gelap atau terang.', 'Moon/sun icon: dark or light mode.'),
       T('<b>Bunyi butang</b> (Paparan): bunyi lembut bila tekan butang dan bila simpan. Matikan untuk mod senyap. <b>Kekuatan bunyi</b> di bawahnya: seret slider (5–100%). Bunyi juga ikut suis senyap telefon (iPhone).', '<b>Button sounds</b> (Display): soft sounds when you tap and save. Turn off for silent mode. <b>Sound volume</b> below it: drag the slider (5–100%). Sounds also follow the phone’s mute switch (iPhone).')]), ['set', T('Buka Tetapan', 'Open Settings')], 'settings tetapan tema theme bahasa language warna colour');
@@ -3580,7 +3687,8 @@
       T('App dibuka penuh skrin macam app biasa.', 'It then opens full screen like a normal app.')]), null, 'install pwa home screen');
     add('f-data', 'faq', T('Di mana data aku disimpan?', 'Where is my data stored?'), T('Semua rekod disimpan dalam Google Sheet <b>DAILY WORKOUT DATABASE</b> dalam Google Drive kau sendiri. Buka melalui Tetapan → <b>Buka Sheet &amp; Dashboard</b>. Rekod yang dipadam disalin dulu ke tab <b>DELETED (BACKUP)</b>, jadi masih boleh dipulihkan dari situ.', 'All records live in the Google Sheet <b>DAILY WORKOUT DATABASE</b> in your own Google Drive. Open it from Settings → <b>Open Sheet &amp; Dashboard</b>. Deleted records are first copied to the <b>DELETED (BACKUP)</b> tab, so they can still be restored from there.'), ['set', T('Buka Tetapan', 'Open Settings')], 'data sheet google backup simpan');
     add('f-credits', 'faq', T('Kredit ilustrasi & ikon', 'Illustration & icon credits'), T('Ilustrasi latihan: <b><a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide</a></b> oleh Bryl Lim, berdasarkan lukisan <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, lesen <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Perubahan: app warnakan lukisan ikut tema dan mainkan 3 frame berulang; fail asal tak diubah. Ikon beranimasi: <a href="https://lordicon.com" target="_blank" rel="noopener">Lordicon.com</a>. Animasi figura dan grafik lain dilukis khas untuk app ni. Kalau gambar latihan tak keluar (contohnya tiada internet kali pertama), app tunjuk animasi figura sebagai ganti.', 'Exercise illustrations: <b><a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide</a></b> by Bryl Lim, based on <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a> artwork, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Changes: the app tints the drawings to your theme and plays the 3 frames in a loop; the original files are unchanged. Animated icons: <a href="https://lordicon.com" target="_blank" rel="noopener">Lordicon.com</a>. The figure animations and other graphics are drawn for this app. If an exercise picture cannot load (e.g. offline the first time), the app shows the figure animation instead.'), ['set', T('Buka Tetapan', 'Open Settings')], 'credit kredit workout guide everkinetic lordicon licence lesen');
-    add('f-review', 'faq', T('Kenapa ada tanda ⚠ semak?', 'Why is there a ⚠ check mark?'), T('App menanda latihan bila nama atau nombornya tak pasti. Tekan hari tu, betulkan latihan dan simpan — tanda akan hilang. Jumlah “Perlu semak” juga ada dalam Dashboard.', 'The app flags an exercise when its name or numbers look uncertain. Tap that day, fix the exercise and save — the mark goes away. The “Needs review” count is also on the Dashboard.'), ['dash', T('Buka Dashboard', 'Open Dashboard')], 'review semak warning');
+    add('f-offline', 'faq', T('Boleh guna tanpa internet?', 'Can I use it offline?'), T('Boleh. App dibuka dari salinan dalam fon dan tunjuk data terakhir yang dimuat. Workout, rehat, tidur, jalan dan padam yang dibuat tanpa internet disimpan dalam fon dulu, dan tanda <b>Belum sync</b> di bawah tunjuk berapa yang menunggu. Bila online, app hantar sendiri ikut turutan dan beritahu kalau ada yang tak disimpan (contohnya tidur tarikh tu dah ada). Tekan tanda tu untuk cuba hantar sekarang. Jangan padam data laman (site data) Chrome selagi ada yang belum sync.', 'Yes. The app opens from the copy on your phone and shows the last data it loaded. Workouts, rest, sleep, walks and deletes made offline wait on the phone, and a <b>Not synced</b> tag at the bottom shows how many. Once online, the app sends them in order and tells you if any were not saved (for example, sleep for that date already exists). Tap the tag to try now. Do not clear Chrome site data while anything is unsynced.'), null, 'offline internet sync belum tiada');
+    add('f-review', 'faq', T('Kenapa ada tanda ⚠ semak?', 'Why is there a ⚠ check mark?'), T('App menanda latihan bila nama atau nombornya tak pasti. Tekan hari tu, betulkan latihan dan simpan — tanda akan hilang. Rekod lama yang kena bug pemilih masa (masa actual dibaca sebagai saat) boleh dibetulkan sekali gus: Tetapan → <b>Semak semula rekod lama</b>. Jumlah “Perlu semak” juga ada dalam Dashboard.', 'The app flags an exercise when its name or numbers look uncertain. Tap that day, fix the exercise and save — the mark goes away. The “Needs review” count is also on the Dashboard. Old records hit by the time-picker bug (actual time read as seconds) can be fixed at once: Settings → <b>Recheck old records</b>.'), ['dash', T('Buka Dashboard', 'Open Dashboard')], 'review semak warning');
     add('f-rest', 'faq', T('Kenapa ada hari rehat yang aku tak isi?', 'Why are there rest days I did not log?'), T('Hari lepas yang langsung tiada workout atau rehat diisi automatik sebagai rehat (sebab: diisi automatik). Kalau sebenarnya kau workout hari tu, isi workout untuk tarikh tu — rekod rehat automatik akan diganti.', 'Past days with no workout or rest are filled in automatically as rest (reason: filled automatically). If you actually trained that day, log the workout for that date — the automatic rest is replaced.'), null, 'auto rest rehat automatik');
     return A;
   }
@@ -4249,7 +4357,7 @@
     [].forEach.call($('optPen').children, function (x, i) { if (!PENS[i]) { x.classList.toggle('on', typeof S.pen === 'string'); x.style.setProperty('--cc', typeof S.pen === 'string' ? S.pen : ''); return; } x.classList.toggle('on', i === S.pen); x.style.background = dark ? PENS[i][2] : PENS[i][1]; });
     [].forEach.call($('optHead').children, function (x, i) { if (!HEADS[i]) { x.classList.toggle('on', typeof S.head === 'string'); x.style.setProperty('--cc', typeof S.head === 'string' ? S.head : ''); return; } x.classList.toggle('on', i === S.head); x.style.background = dark ? HEADS[i][2] : HEADS[i][1]; });
     if (typeof applyLang === 'function' && window.__langReady) applyLang();
-    $('optLarge').checked = !!S.large; $('optSound').checked = S.sound !== false; $('optVol').value = S.vol || 50; $('optVolTx').textContent = (S.vol || 50) + '%'; $('optVol').closest('.row').classList.toggle('off', S.sound === false); $('optNames').checked = !!S.autoNames;
+    $('optLarge').checked = !!S.large; $('optRemind').checked = !!S.remind && 'Notification' in window && Notification.permission === 'granted'; $('optSound').checked = S.sound !== false; $('optVol').value = S.vol || 50; $('optVolTx').textContent = (S.vol || 50) + '%'; $('optVol').closest('.row').classList.toggle('off', S.sound === false); $('optNames').checked = !!S.autoNames;
     if (typeof renderDash === 'function' && DASH) renderDash();
   }
   // custom surfaces (Tersuai only): panel, page background, text -> the rest is mixed from them
@@ -4315,6 +4423,50 @@
   $('themeBtn').onclick = function () { S.theme = isDark() ? 'light' : 'dark'; saveSettings(); applySettings(); };
   $('optLarge').onchange = function () { S.large = this.checked; saveSettings(); applySettings(); };
   $('optSound').onchange = function () { S.sound = this.checked; saveSettings(); $('optVol').closest('.row').classList.toggle('off', !S.sound); if (S.sound) sfx('ok'); };
+  $('optRemind').onchange = function () {
+    var box = this;
+    if (!box.checked) { S.remind = false; saveSettings(); return; }
+    if (!('Notification' in window)) { box.checked = false; show('bad', S.lang === 'en' ? 'This browser cannot show notifications.' : 'Browser ni tak boleh tunjuk notifikasi.'); return; }
+    Notification.requestPermission().then(function (p) {
+      S.remind = p === 'granted'; box.checked = S.remind; saveSettings();
+      if (S.remind) { show('ok', S.lang === 'en' ? '✔ Reminders on.' : '✔ Peringatan dihidupkan.'); remindCheck(); }
+      else show('warn', S.lang === 'en' ? 'Notifications are blocked. Allow them in Chrome: site settings → Notifications.' : 'Notifikasi disekat. Benarkan dalam Chrome: tetapan laman → Notifikasi.');
+    });
+  };
+  // ---- in-app reminders: 10:00 sleep not logged, 21:00 workout/rest not logged; once a day each (dw-remind) ----
+  function remindCheck() {
+    if (!S.remind || !('Notification' in window) || Notification.permission !== 'granted') return;
+    var t = todayKey(), h = new Date().getHours(), en = S.lang === 'en', sent = {};
+    try { sent = JSON.parse(localStorage.getItem('dw-remind') || '{}'); } catch (e) {}
+    if (sent.d !== t) sent = { d: t };
+    var q = qGet(), queued = function (fn) { return q.some(function (it) { return it.fn === fn && it.args[0] && it.args[0].date === t; }); };
+    var due = [];
+    if (h >= 10 && !sent.s && SLEEP_ALL && !SLEEP_ALL.some(function (x) { return x.d === t; }) && !queued('appSaveSleep')) { sent.s = 1; due.push(['s', en ? 'Sleep not logged yet' : 'Tidur belum diisi', en ? 'Log last night’s sleep in Rep & Rest.' : 'Isi waktu tidur malam tadi dalam Rep & Rest.']); }
+    if (h >= 21 && !sent.w && REC_TODAY === t && !REC.some(function (x) { return x.date === t && (x.activity === 'Workout' || x.activity === 'Rest Day'); }) && !queued('appSaveWorkout') && !queued('appSaveRest')) { sent.w = 1; due.push(['w', en ? 'Workout or rest not logged' : 'Workout atau rehat belum diisi', en ? 'Log today’s workout, or mark a rest day.' : 'Isi workout hari ni, atau tanda hari rehat.']); }
+    if (!due.length) return;
+    try { localStorage.setItem('dw-remind', JSON.stringify(sent)); } catch (e) {}
+    due.forEach(function (n) {
+      var o = { body: n[2], tag: 'dw-' + n[0], icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification(n[1], o); });
+      else try { new Notification(n[1], o); } catch (e) {}   // Apps Script page: no service worker
+    });
+  }
+  setInterval(remindCheck, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(remindCheck, 4000); });
+  setTimeout(remindCheck, 8000);
+  // old records flagged by the time-picker bug: first tap lists them, second tap fixes them (backend backs up first)
+  $('optRecheck').onclick = function () {
+    var b = this, en = S.lang === 'en', apply = b.classList.contains('arm');
+    b.disabled = true; wait(en ? 'Checking…' : 'Menyemak…');
+    RUN().withSuccessHandler(function (r) {
+      b.disabled = false; b.classList.remove('arm'); b.textContent = en ? 'Recheck old records' : 'Semak semula rekod lama';
+      if (apply) { show('ok', '✔ ' + (en ? r.count + ' session(s) fixed. Originals copied to DELETED (BACKUP).' : r.message)); loadRecent(); if (DASH) loadDash(); return; }
+      if (!r.count) { show('ok', en ? 'No old records need fixing.' : 'Tiada rekod lama yang perlu dibetulkan.'); return; }
+      show('warn', en ? r.count + ' session(s) saved with the old time-picker bug (minutes read as seconds). Tap the button again to fix:' : r.count + ' sesi kena bug pemilih masa lama (minit dibaca sebagai saat). Tekan butang sekali lagi untuk betulkan:', r.items);
+      b.classList.add('arm'); b.textContent = en ? 'Fix ' + r.count + ' session(s)' : 'Betulkan ' + r.count + ' sesi';
+      setTimeout(function () { if (b.classList.contains('arm')) { b.classList.remove('arm'); b.textContent = S.lang === 'en' ? 'Recheck old records' : 'Semak semula rekod lama'; } }, 15000);
+    }).withFailureHandler(function (e) { b.disabled = false; alertBad(e); }).appRecheckReview(apply);
+  };
   $('optVol').oninput = function () { S.vol = +this.value; $('optVolTx').textContent = S.vol + '%'; };
   $('optVol').onchange = function () { S.vol = +this.value; saveSettings(); sfx('ok'); };   // play a sample at the new level
   // ---- button sounds (made with Web Audio, no files): soft tap on buttons, a chime when a save works, a low tone when it fails; off in silent mode ----
@@ -4848,7 +5000,8 @@
     var ns = (SLEEP_ALL || []).filter(function (x) { return x.d >= ws && x.d <= we && x.h > 0; }), avS = ns.length ? ns.reduce(function (q, x) { return q + x.h; }, 0) / ns.length : 0;
     var wk = (WALK_ALL || []).filter(function (x) { return x.d >= ws && x.d <= we; }), stp = wk.reduce(function (q, x) { return q + wTot(x); }, 0), bm = wk.reduce(function (q, x) { return q + (isBrisk(x) ? +x.min || 0 : 0); }, 0);
     if (!nW && !ns.length && !stp) { el.hidden = true; return; }
-    var nPB = 0; try { nPB = pbList().filter(function (o) { return o.bd >= ws && o.bd <= we; }).length + walkPBs().filter(function (o) { return o.id !== 'week' && o.d >= ws && o.d <= we; }).length; } catch (e) {}
+    // a PB only counts when it beat an earlier record: the first time you do an exercise is not a PB
+    var nPB = 0; try { nPB = pbList().filter(function (o) { return o.bd >= ws && o.bd <= we && o.list.some(function (x) { return x.d < o.bd; }); }).length + walkPBs().filter(function (o) { return o.id !== 'week' && o.d >= ws && o.d <= we && (WALK_ALL || []).some(function (x) { return x.d < o.d && wTot(x) > 0; }); }).length; } catch (e) {}
     var parts = ['<b>' + nW + '/' + goal + '</b> workout'];
     if (ns.length) parts.push(T('tidur ', 'sleep ') + '<b>' + hm(avS * 60) + '</b>');
     if (stp) parts.push('<b>' + fmtN(stp) + '</b>' + T(' langkah', ' steps'));
@@ -5404,7 +5557,7 @@
     'Streak terpanjang': 'Longest streak', 'streak semasa': 'current streak', 'streak terpanjang': 'longest streak',
     'Target default': 'Default target', 'Target tidur (jam)': 'Sleep target (hours)', 'Tarikh rehat': 'Rest date',
     'Tema': 'Theme', 'Terpanjang': 'Longest', 'Terpendek': 'Shortest', 'Tiada rekod dalam tempoh ini.': 'No records in this period.',
-    'Tidur': 'Sleep', 'Trend masa workout': 'Workout time trend', 'Tulisan besar': 'Large text', 'Bunyi butang': 'Button sounds', 'Kekuatan bunyi': 'Sound volume', 'Seret untuk kuatkan atau perlahankan': 'Drag to make it louder or softer', 'Bunyi lembut bila tekan butang dan bila simpan. Matikan untuk mod senyap': 'Soft sounds when you tap buttons and when you save. Turn off for silent mode', 'Tutup': 'Close',
+    'Tidur': 'Sleep', 'Trend masa workout': 'Workout time trend', 'Tulisan besar': 'Large text', 'Bunyi butang': 'Button sounds', 'Kekuatan bunyi': 'Sound volume', 'Semak semula rekod lama': 'Recheck old records', 'Peringatan': 'Reminders', 'Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi. Keluar bila app dibuka atau masih terbuka di belakang': 'A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged. Shows when the app is open or still running in the background', 'Seret untuk kuatkan atau perlahankan': 'Drag to make it louder or softer', 'Bunyi lembut bila tekan butang dan bila simpan. Matikan untuk mod senyap': 'Soft sounds when you tap buttons and when you save. Turn off for silent mode', 'Tutup': 'Close',
     'Ulang nama workout terakhir': 'Repeat last workout names', 'Warna kad': 'Card colour', 'Warna tulisan': 'Pen colour',
     'Warna': 'Colour', 'Warna tersuai': 'Custom colour', 'Simpan warna ini': 'Save this colour',
     'hari / minggu': 'days / week', 'minit': 'minutes', 'tempoh tidur dikira automatik': 'sleep time is worked out automatically',

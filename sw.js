@@ -1,5 +1,5 @@
 // Offline shell: network first, fall back to the cached copy. Data calls (POST to Apps Script) are never cached.
-var CACHE = 'dw-f96794ffd2';
+var CACHE = 'dw-5be2962b41';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
@@ -12,4 +12,9 @@ self.addEventListener('fetch', function (e) {
   var page = r.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(r.url).pathname);
   e.respondWith(fetch(page ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : r).then(function (res) { var cp = res.clone(); caches.open(CACHE).then(function (c) { c.put(r, cp); }); return res; })
     .catch(function () { return caches.match(r).then(function (m) { return m || caches.match('index.html'); }); }));
+});
+// tapping a reminder opens (or focuses) the app
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) { return ws.length ? ws[0].focus() : self.clients.openWindow('./'); }));
 });
