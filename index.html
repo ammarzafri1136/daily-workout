@@ -1644,7 +1644,8 @@
   /* articles inside a topic open in place (dropdown) */
   .kc .kcq { border-radius:12px; background:var(--tile); }
   .kc .kcq > .kca { background:none !important; }
-  .kc .kcq .kcgo { transition:transform .25s; } .kc .kcq.on > .kca .kcgo { transform:rotate(180deg); }
+  .kc .kcq .kcgo { transition:transform .25s; } .kc .kcq.on > .kca .kcgo, .kc .kcq.on > .kctip .kcgo { transform:rotate(180deg); }
+  .kc .kctq { background:color-mix(in srgb, var(--accent) 12%, transparent); border-radius:14px; margin-bottom:4px; } .kc .kctq > .kctip { background:none !important; margin:0; } .kc .kctip .kcgo { flex:none; margin-left:auto; align-self:center; width:18px; height:18px; color:var(--muted); }
   .kc .kcqw { display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease; }
   .kc .kcq.on > .kcqw { grid-template-rows:1fr; }
   .kc .kcqw > div { overflow:hidden; min-height:0; padding:0 12px; } .kc .kcq.on > .kcqw > div { padding-bottom:12px; }
@@ -3497,6 +3498,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Petua hari ini di Knowledge Centre kini dropdown macam artikel lain: tekan untuk buka penerangan di situ, tekan lagi untuk tutup.', 'The tip of the day in the Knowledge Centre is now a dropdown like the other articles: tap to open the explanation in place, tap again to close.'], 'g-kc'],
     ['2026-11-29', ['Bar bawah kini boleh dileret: seret jari ke kiri atau kanan, dan lepaskan di Rekod, Utama atau Dashboard.', 'The bottom bar can now be slid: drag your finger left or right and let go on Records, Home or Dashboard.'], 'g-rec'],
     ['2026-11-29', ['Jadual Rekod: jam tidur kini berwarna ikut target — hijau dalam julat, merah bawah, biru lebih (sama macam carta tidur). Langkah hanya berwarna bila capai target harian.', 'Records table: sleep hours are now coloured by your target — green in range, red under, blue over (same as the sleep chart). Steps are coloured only when you reach your daily goal.'], 'g-rec'],
     ['2026-11-29', ['Mod offline: kalau tiada internet, workout, rehat, tidur dan jalan disimpan dalam fon dulu dan dihantar sendiri bila online. Tanda "Belum sync" di bawah tunjuk berapa yang menunggu; tekan untuk cuba hantar sekarang.', 'Offline mode: with no internet, workouts, rest, sleep and walks are kept on the phone and send themselves once you are online. A "Not synced" tag at the bottom shows how many are waiting; tap it to try now.'], 'f-offline'],
@@ -4039,7 +4041,7 @@
       $('dTitle').textContent = 'Knowledge Centre';
       var tip = kcTip();
       html = '<div class="kcs"><input type="search" id="kcQ" placeholder="' + T('Cari: tidur, langkah, plank…', 'Search: sleep, steps, plank…') + '" autocomplete="off"></div><div id="kcRes"></div><div id="kcMain">' +
-        '<button type="button" class="kctip" data-a="' + tip[1] + '"><span class="kcti">' + ic('bulb') + '</span><span><small>' + T('PETUA HARI INI', 'TIP OF THE DAY') + '</small>' + tip[0] + '</span></button>' +
+        '<div class="kcq kctq" data-q="' + tip[1] + '"><button type="button" class="kctip" aria-expanded="false"><span class="kcti">' + ic('bulb') + '</span><span><small>' + T('PETUA HARI INI', 'TIP OF THE DAY') + '</small>' + tip[0] + '</span>' + ic('down', 'kcgo') + '</button><div class="kcqw"><div></div></div></div>' +   // opens its article in place, like the other dropdowns
         kcNewsHtml(T) +
         '<div class="grp">' + T('Topik', 'Topics') + '</div><div class="kcg">' + KC_CATS.map(function (c) { return '<button type="button" class="kcc" data-c="' + c[0] + '"><i class="ki">' + ic(c[1]) + '</i><span class="kcct"><b>' + T(c[2][0], c[2][1]) + '</b><small>' + T(c[3][0], c[3][1]) + '</small></span></button>'; }).join('') + '</div></div>';
     } else if (view === 'news') {
@@ -4076,7 +4078,7 @@
     kcAnimStart(B);
     kcNewsWire(B, view);
     [].forEach.call(B.querySelectorAll('.kcq'), function (q) {
-      var btn = q.querySelector('.kca'), inner = q.querySelector('.kcqw > div');
+      var btn = q.querySelector('.kca, .kctip'), inner = q.querySelector('.kcqw > div');
       btn.onclick = function () {
         if (!inner.dataset.done && q.dataset.qx) {   // exercise guide, built the first time it is opened
           var nm = q.dataset.qx; inner.dataset.done = 1; inner.innerHTML = kcExBody(nm);
