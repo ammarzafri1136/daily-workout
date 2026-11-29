@@ -1064,6 +1064,10 @@
   .flt.seg2 .cdn { width:12px; height:12px; vertical-align:-1px; opacity:.8; }
 
   /* month picker (Custom): year switch, Jan–Dec grid, then custom range */
+  .mm2 .mmy { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:4px 4px 8px; border-bottom:1px solid var(--line); margin-bottom:4px; }
+  .mm2 .mmy small { width:100%; font-size:11px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); }
+  .mm2 .mmy button { flex:1; min-width:62px; padding:8px 0 !important; border-radius:10px !important; background:var(--tile) !important; color:var(--ink) !important; font-size:14px; font-weight:700 !important; justify-content:center; }
+  .mm2 .mmy button.on { background:var(--accent) !important; color:#fff !important; }
   .mm2 .mmh { display:flex; align-items:center; justify-content:space-between; padding:6px 6px 8px; color:var(--ink); }
   .mm2 .mmh b { font-size:15px; font-weight:700; }
   .mm2 .yn { width:30px; height:30px; padding:0 !important; display:flex; align-items:center; justify-content:center; background:var(--tile) !important; color:var(--ink) !important; }
@@ -2906,6 +2910,9 @@
   function rangeFor(RANGE, fromId, toId, keys) {
     var t = (DASH && DASH.today) || REC_TODAY || todayKey(), first = t;
     keys.forEach(function (k) { if (k < first) first = k; });
+    if (/^y:\d{4}$/.test(RANGE)) {                              // a whole year picked from the Custom menu
+      var yy = RANGE.slice(2); return { from: yy + '-01-01', to: yy + '-12-31', label: (S.lang === 'en' ? 'Year ' : 'Tahun ') + yy };
+    }
     if (/^m:\d{4}-\d{2}$/.test(RANGE)) {                       // a whole calendar month picked from the Custom menu
       var mm = RANGE.slice(2), pp = mm.split('-'), nd0 = new Date(Date.UTC(+pp[0], +pp[1], 0)).getUTCDate();
       return { from: mm + '-01', to: mm + '-' + (nd0 < 10 ? '0' : '') + nd0, label: monLabel(mm) };
@@ -3369,6 +3376,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Pilih tahun: tekan Custom (di Rekod atau Dashboard) dan pilih tahun di bahagian "Setahun" (contoh 2026, 2025) untuk lihat data sepanjang tahun tu.', 'Pick a year: tap Custom (in Records or the Dashboard) and choose a year under "Whole year" (e.g. 2026, 2025) to see that whole year.'], 'g-rec'],
     ['2026-11-29', ['Ringkasan & cadangan di Sejarah tidur kini ada satu tip waktu tidur ikut prestasi kau (waktu tidur, tempoh tidur atau jadual tidur yang beri reps tertinggi). Tip bertukar secara rawak setiap kali dibuka.', 'Summary & tips under Sleep history now includes a bedtime tip based on your performance (the bedtime, sleep length or schedule that gives your highest reps). It changes at random each time.'], 'g-rec'],
     ['2026-11-29', ['Setiap History di Dashboard (Workout, Tidur, Jalan) kini ada ringkasan bilangan hari ikut kategori untuk tempoh yang dipilih (contoh: bawah 7j / 7–8j / lebih 8j / tiada rekod), dan Ringkasan & cadangan yang boleh dibuka, sama macam di Rekod.', 'Every History on the Dashboard (Workout, Sleep, Walk) now shows how many days fall in each band for the chosen range (e.g. under 7h / 7–8h / over 8h / not logged), plus a foldable Summary & tips like in Records.'], 'g-rec'],
     ['2026-11-27', ['Pembetulan: pemilih masa TARGET dan ACTUAL kini dibaca sebagai jam:minit (00:25 = 25 minit, 01:10 = 70 minit). Sebelum ni 00:25 dibaca sebagai 25 saat dan keluar amaran "out of range".', 'Fix: the TARGET and ACTUAL time pickers now read as hours:minutes (00:25 = 25 minutes, 01:10 = 70 minutes). Before, 00:25 was read as 25 seconds and showed an "out of range" warning.'], 'g-timer'],
@@ -5016,9 +5024,9 @@
   // ---- "Custom" opens a menu: months (newest first) then "Custom range…" ----
   function paintCustomBtn(fltId, val) {
     var b = $(fltId).querySelector('[data-r="custom"]'); if (!b) return;
-    var isM = /^m:/.test(val), act = isM || val === 'custom';
+    var isM = /^m:/.test(val), isY = /^y:/.test(val), act = isM || isY || val === 'custom';
     b.classList.toggle('on', act);
-    b.innerHTML = esc(isM ? monLabel(val.slice(2)).replace(/ (\d{2})(\d{2})$/, ' $2') : (val === 'custom' ? 'Range' : 'Custom')) + ' ' + ic('down', 'cdn');
+    b.innerHTML = esc(isY ? val.slice(2) : isM ? monLabel(val.slice(2)).replace(/ (\d{2})(\d{2})$/, ' $2') : (val === 'custom' ? 'Range' : 'Custom')) + ' ' + ic('down', 'cdn');
   }
   var MM = document.createElement('div'); MM.className = 'qm mm2'; document.body.appendChild(MM);
   function closeMM() { MM.classList.remove('on'); }
@@ -5026,20 +5034,23 @@
   function openMonthMenu(fltId, year) {
     var isD = fltId === 'dFilter', cur = isD ? RANGE : RREC, t = (isD ? (DASH && DASH.today) : REC_TODAY) || todayKey();
     var ty = +t.slice(0, 4), tm = t.slice(0, 7);
-    var y = year || (/^m:/.test(cur) ? +cur.slice(2, 6) : ty); MM_YEAR = y;
+    var y = year || (/^[my]:/.test(cur) ? +cur.slice(2, 6) : ty); MM_YEAR = y;
+    // years that have any data (plus this year), newest first — tap one to see that whole year
+    var fy = ty; [].concat((REC || []).map(function (x) { return x.date; }), (SLEEP_ALL || []).map(function (x) { return x.d; }), (WALK_ALL || []).map(function (x) { return x.d; }), DASH ? DASH.days.map(function (x) { return x.d; }) : []).forEach(function (k) { var v = +String(k).slice(0, 4); if (v > 1999 && v < fy) fy = v; });
+    var YRS = []; for (var yv = ty; yv >= fy; yv--) YRS.push(yv);
     var en = S.lang === 'en', MS = en ? MON_LONG_EN : MON_LONG_BM, months = [];
     for (var i = 1; i <= 12; i++) months.push(y + '-' + ('0' + i).slice(-2));          // Jan .. Dec
-    MM.innerHTML = '<div class="mmh"><button type="button" class="yn" data-y="' + (y - 1) + '" aria-label="Tahun sebelum">' + ic('right', 'flip') + '</button><b>' + y + '</b>' +
+    MM.innerHTML = '<div class="mmy"><small>' + (en ? 'Whole year' : 'Setahun') + '</small>' + YRS.map(function (v) { return '<button type="button" data-yr="' + v + '" class="' + (cur === 'y:' + v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div><div class="mmh"><button type="button" class="yn" data-y="' + (y - 1) + '" aria-label="Tahun sebelum">' + ic('right', 'flip') + '</button><b>' + y + '</b>' +
       '<button type="button" class="yn" data-y="' + (y + 1) + '"' + (y >= ty ? ' disabled' : '') + ' aria-label="Tahun seterusnya">' + ic('right') + '</button></div>' +
       '<div class="mml">' + months.map(function (x) {
         var fut = x > tm, on = cur === 'm:' + x;
         return '<button type="button" data-m="' + x + '" class="' + (on ? 'on' : '') + (x === tm ? ' now' : '') + '"' + (fut ? ' disabled' : '') + '>' + MS[+x.slice(5) - 1].slice(0, 3) + '</button>';
       }).join('') + '</div><button type="button" class="qall" data-m="custom">' + ic('cal') + (en ? 'Custom range…' : 'Julat sendiri…') + (cur === 'custom' ? ic('check', 'qgo') : ic('right', 'qgo')) + '</button>';
     [].forEach.call(MM.querySelectorAll('.yn'), function (b) { b.onclick = function (e) { e.stopPropagation(); if (!b.disabled) openMonthMenu(fltId, +b.dataset.y); }; });
-    [].forEach.call(MM.querySelectorAll('[data-m]'), function (b) {
+    [].forEach.call(MM.querySelectorAll('[data-m], [data-yr]'), function (b) {
       b.onclick = function (e) {
         e.stopPropagation(); closeMM();
-        var v = b.dataset.m === 'custom' ? 'custom' : 'm:' + b.dataset.m;
+        var v = b.dataset.yr ? 'y:' + b.dataset.yr : b.dataset.m === 'custom' ? 'custom' : 'm:' + b.dataset.m;
         if (isD) {
           RANGE = v; try { localStorage.setItem('dw-range', RANGE); } catch (x) {}
           if (v === 'custom' && !$('dFrom').value) { $('dFrom').value = addDays(t, -29); $('dTo').value = t; }
