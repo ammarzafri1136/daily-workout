@@ -477,6 +477,7 @@
   body.blurred .tabs { filter:blur(6px); }
   @media (prefers-reduced-transparency: reduce) { .tabs { background:var(--paper) !important; backdrop-filter:none; -webkit-backdrop-filter:none; } .tabs::after { display:none; } }
   @media (prefers-reduced-motion: reduce) { .tabs::before { transition:none; } }
+  .tabs { touch-action:none; } .tabs.drag::before { transform:translateX(calc(var(--dx, 1) * 100%)) !important; transition:none; }   /* lens follows the finger while sliding */
   /* cards */
   .card, .recent { border-radius:22px !important; box-shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06) !important; border:0 !important; padding:16px 14px !important; }
   body.dark .card, body.dark .recent { box-shadow:none !important; }
@@ -2846,6 +2847,28 @@
   $('dashBtn').onclick = function () { setView('dash'); };
   $('recBtn').onclick = function () { setView('rec'); };
   $('homeBtn').onclick = function () { setView('home'); };
+  // slide along the bottom bar: the lens follows the finger, letting go opens the nearest tab (order Records · Home · Dashboard)
+  (function () {
+    var bar = $('homeBtn').parentNode, ORD = ['rec', 'home', 'dash'], st = null, eat = 0;
+    var pos = function (e) { var r = bar.getBoundingClientRect(), w = (r.width - 10) / 3; return Math.max(0, Math.min(2, (e.clientX - r.left - 5 - w / 2) / w)); };
+    bar.addEventListener('pointerdown', function (e) { st = { x: e.clientX, id: e.pointerId, moved: false }; });
+    bar.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      if (!st.moved && Math.abs(e.clientX - st.x) < 8) return;
+      if (!st.moved) { st.moved = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} bar.classList.add('drag'); }
+      bar.style.setProperty('--dx', pos(e));
+    });
+    var end = function (e) {
+      if (!st || e.pointerId !== st.id) return;
+      var moved = st.moved; st = null;
+      if (!moved) return;
+      var i = Math.round(pos(e)); bar.style.setProperty('--dx', i);
+      eat = Date.now();
+      requestAnimationFrame(function () { bar.classList.remove('drag'); bar.style.removeProperty('--dx'); setView(ORD[i]); });
+    };
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', function (e) { if (st && e.pointerId === st.id) { st = null; bar.classList.remove('drag'); bar.style.removeProperty('--dx'); } });
+    bar.addEventListener('click', function (e) { if (Date.now() - eat < 400) { e.stopPropagation(); e.preventDefault(); } }, true);   // a slide is not also a tap
+  })();
   // compact Workout card (fits one screen): timer sits beside the title, the fill-in hint and notes open from small buttons
   (function () {
     var card = $('wkCard'), title = card.querySelector('.title'), hint = card.querySelector('.hint'), notes = $('notes'), acts = card.querySelector('.actions');
@@ -3474,6 +3497,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Bar bawah kini boleh dileret: seret jari ke kiri atau kanan, dan lepaskan di Rekod, Utama atau Dashboard.', 'The bottom bar can now be slid: drag your finger left or right and let go on Records, Home or Dashboard.'], 'g-rec'],
     ['2026-11-29', ['Jadual Rekod: jam tidur kini berwarna ikut target — hijau dalam julat, merah bawah, biru lebih (sama macam carta tidur). Langkah hanya berwarna bila capai target harian.', 'Records table: sleep hours are now coloured by your target — green in range, red under, blue over (same as the sleep chart). Steps are coloured only when you reach your daily goal.'], 'g-rec'],
     ['2026-11-29', ['Mod offline: kalau tiada internet, workout, rehat, tidur dan jalan disimpan dalam fon dulu dan dihantar sendiri bila online. Tanda "Belum sync" di bawah tunjuk berapa yang menunggu; tekan untuk cuba hantar sekarang.', 'Offline mode: with no internet, workouts, rest, sleep and walks are kept on the phone and send themselves once you are online. A "Not synced" tag at the bottom shows how many are waiting; tap it to try now.'], 'f-offline'],
     ['2026-11-29', ['Peringatan: hidupkan di Tetapan → Paparan. Notifikasi 10 pagi kalau tidur belum diisi, 9 malam kalau workout atau rehat belum diisi.', 'Reminders: turn on in Settings → Display. A notification at 10 am if sleep is not logged, 9 pm if workout or rest is not logged.'], 'g-set'],
@@ -3604,6 +3628,7 @@
       T('<b>Apa yang baru</b>: 3 kemas kini terkini. Leret ke kiri atau kanan (atau tekan ×) untuk buang, macam notifikasi. Ikon <b>tong sampah</b> buang semuanya.', '<b>What’s new</b>: the 3 latest updates. Swipe left or right (or tap ×) to remove one, like a notification. The <b>bin</b> icon clears them all.'),
       T('Ikon <b>senarai</b> tunjuk senarai penuh termasuk yang dah dibuang (warna pudar). Buka yang pudar untuk bawa balik ke halaman utama.', 'The <b>list</b> icon shows the full list, including removed ones (faded). Open a faded one to bring it back to the home page.')]), null, 'knowledge centre bantuan help berita news baru what new buang remove leret swipe');
     add('g-rec', 'guide', T('Records & Dashboard', 'Records & Dashboard'), ul([
+      T('Bar bawah: tekan, atau seret jari sepanjang bar dan lepaskan di tab yang dikehendaki.', 'Bottom bar: tap, or slide your finger along it and let go on the tab you want.'),
       T('<b>Rekod</b> (tab kiri di bar bawah; Utama di tengah dan app sentiasa dibuka di situ): pilih tempoh, lihat petak ringkasan dan cadangan. Tekan mana-mana petak atau cadangan untuk penerangan penuh.', '<b>Records</b> (left tab in the bottom bar; Home is in the middle and the app always opens there): pick a period, see the summary tiles and tips. Tap any tile or tip for the full explanation.'),
       T('<b>Dashboard</b>: carta, heatmap dan statistik untuk Workout, Sleep dan Walk. Setiap carta tertutup — tekan tajuknya untuk buka. Gerakkan jari atas carta untuk lihat nilai setiap hari.', '<b>Dashboard</b>: charts, heatmaps and stats for Workout, Sleep and Walk. Each chart is folded — tap its title to open it. Slide your finger over a chart to see each day.'),
       T('<b>Laporan minggu lepas</b>: setiap Ahad dan Isnin, satu kad kecil di Home tunjuk workout, purata tidur, langkah dan PB minggu lepas, dengan satu cadangan. Tekan × untuk tutup sampai minggu depan.', '<b>Last-week report</b>: every Sunday and Monday a small card on Home shows last week’s workouts, average sleep, steps and PBs, with one tip. Tap × to hide it until next week.'),
