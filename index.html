@@ -905,8 +905,6 @@
 <style>
   #syncPill { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(98px + env(safe-area-inset-bottom)); z-index:60; border:0; border-radius:999px; padding:6px 14px; font-family:inherit; font-size:12px; font-weight:600; background:var(--ink,#111); color:var(--paper,#fff); opacity:.88; }
   #syncPill[hidden] { display:none; }
-  .hintbtn, .tpm, .tpc, #lastWk { position:relative; }
-  .hintbtn::after, .tpm::after, .tpc::after, #lastWk::after { content:''; position:absolute; left:50%; top:50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%); }   /* invisible 44pt touch area */
   #optRecheck { border:2px solid var(--line) !important; background:none !important; color:var(--ink) !important; font-weight:700; }
   #optRecheck.arm { border-color:var(--accent) !important; color:var(--accent) !important; }
   #keyGate { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:20px; }
@@ -3514,7 +3512,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
-    ['2026-11-29', ['Lebih senang dibaca: teks kelabu kini lebih gelap (kontras ikut garis panduan Apple), tulisan kecil sekurang-kurangnya 11pt, dan butang kecil lebih mudah ditekan.', 'Easier to read: grey text is darker (contrast follows Apple guidelines), small text is at least 11pt, and small buttons are easier to tap.'], 'g-set'],
+    ['2026-11-29', ['Lebih senang dibaca: teks kelabu kini lebih gelap (kontras ikut garis panduan Apple) dan tulisan kecil sekurang-kurangnya 11pt.', 'Easier to read: grey text is darker (contrast follows Apple guidelines) and small text is at least 11pt.'], 'g-set'],
     ['2026-11-29', ['Personal Best: tekan mana-mana rekod untuk buka butirannya di situ (dropdown), tekan lagi untuk tutup.', 'Personal Best: tap any record to open its details in place (dropdown), tap again to close.'], 'g-pb'],
     ['2026-11-29', ['Petua hari ini di Knowledge Centre kini dropdown macam artikel lain: tekan untuk buka penerangan di situ, tekan lagi untuk tutup.', 'The tip of the day in the Knowledge Centre is now a dropdown like the other articles: tap to open the explanation in place, tap again to close.'], 'g-kc'],
     ['2026-11-29', ['Bar bawah kini boleh dileret: seret jari ke kiri atau kanan, dan lepaskan di Rekod, Utama atau Dashboard.', 'The bottom bar can now be slid: drag your finger left or right and let go on Records, Home or Dashboard.'], 'g-rec'],
