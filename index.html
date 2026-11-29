@@ -1064,10 +1064,9 @@
   .flt.seg2 .cdn { width:12px; height:12px; vertical-align:-1px; opacity:.8; }
 
   /* month picker (Custom): year switch, Jan–Dec grid, then custom range */
-  .mm2 .mmy { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:4px 4px 8px; border-bottom:1px solid var(--line); margin-bottom:4px; }
-  .mm2 .mmy small { width:100%; font-size:11px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); }
-  .mm2 .mmy button { flex:1; min-width:62px; padding:8px 0 !important; border-radius:10px !important; background:var(--tile) !important; color:var(--ink) !important; font-size:14px; font-weight:700 !important; justify-content:center; }
-  .mm2 .mmy button.on { background:var(--accent) !important; color:#fff !important; }
+  .mm2 .yb { flex:1; margin:0 6px; padding:5px 0 !important; border-radius:10px !important; background:none !important; color:var(--ink) !important; font-size:15px; font-weight:800 !important; justify-content:center; box-shadow:inset 0 0 0 1.5px var(--line); }
+  .mm2 .yb.on { background:var(--accent) !important; color:#fff !important; box-shadow:none; }
+  .mm2 .mmt { display:block; text-align:center; font-size:11px; color:var(--muted); padding:0 4px 6px; }
   .mm2 .mmh { display:flex; align-items:center; justify-content:space-between; padding:6px 6px 8px; color:var(--ink); }
   .mm2 .mmh b { font-size:15px; font-weight:700; }
   .mm2 .yn { width:30px; height:30px; padding:0 !important; display:flex; align-items:center; justify-content:center; background:var(--tile) !important; color:var(--ink) !important; }
@@ -3376,7 +3375,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
-    ['2026-11-29', ['Pilih tahun: tekan Custom (di Rekod atau Dashboard) dan pilih tahun di bahagian "Setahun" (contoh 2026, 2025) untuk lihat data sepanjang tahun tu.', 'Pick a year: tap Custom (in Records or the Dashboard) and choose a year under "Whole year" (e.g. 2026, 2025) to see that whole year.'], 'g-rec'],
+    ['2026-11-29', ['Pilih tahun: tekan Custom (di Rekod atau Dashboard) dan tekan tahun di tengah atas (contoh 2026) untuk lihat data sepanjang tahun tu. Anak panah tukar tahun.', 'Pick a year: tap Custom (in Records or the Dashboard) and tap the year at the top (e.g. 2026) to see that whole year. The arrows switch year.'], 'g-rec'],
     ['2026-11-29', ['Ringkasan & cadangan di Sejarah tidur kini ada satu tip waktu tidur ikut prestasi kau (waktu tidur, tempoh tidur atau jadual tidur yang beri reps tertinggi). Tip bertukar secara rawak setiap kali dibuka.', 'Summary & tips under Sleep history now includes a bedtime tip based on your performance (the bedtime, sleep length or schedule that gives your highest reps). It changes at random each time.'], 'g-rec'],
     ['2026-11-29', ['Setiap History di Dashboard (Workout, Tidur, Jalan) kini ada ringkasan bilangan hari ikut kategori untuk tempoh yang dipilih (contoh: bawah 7j / 7–8j / lebih 8j / tiada rekod), dan Ringkasan & cadangan yang boleh dibuka, sama macam di Rekod.', 'Every History on the Dashboard (Workout, Sleep, Walk) now shows how many days fall in each band for the chosen range (e.g. under 7h / 7–8h / over 8h / not logged), plus a foldable Summary & tips like in Records.'], 'g-rec'],
     ['2026-11-27', ['Pembetulan: pemilih masa TARGET dan ACTUAL kini dibaca sebagai jam:minit (00:25 = 25 minit, 01:10 = 70 minit). Sebelum ni 00:25 dibaca sebagai 25 saat dan keluar amaran "out of range".', 'Fix: the TARGET and ACTUAL time pickers now read as hours:minutes (00:25 = 25 minutes, 01:10 = 70 minutes). Before, 00:25 was read as 25 seconds and showed an "out of range" warning.'], 'g-timer'],
@@ -3503,6 +3502,7 @@
       T('<b>Dashboard</b>: carta, heatmap dan statistik untuk Workout, Sleep dan Walk. Setiap carta tertutup — tekan tajuknya untuk buka. Gerakkan jari atas carta untuk lihat nilai setiap hari.', '<b>Dashboard</b>: charts, heatmaps and stats for Workout, Sleep and Walk. Each chart is folded — tap its title to open it. Slide your finger over a chart to see each day.'),
       T('<b>Laporan minggu lepas</b>: setiap Ahad dan Isnin, satu kad kecil di Home tunjuk workout, purata tidur, langkah dan PB minggu lepas, dengan satu cadangan. Tekan × untuk tutup sampai minggu depan.', '<b>Last-week report</b>: every Sunday and Monday a small card on Home shows last week’s workouts, average sleep, steps and PBs, with one tip. Tap × to hide it until next week.'),
       T('Lajur <b>Aktiviti</b> hanya tunjuk Workout atau Rehat. Kalau 2 sesi workout sehari, setiap sesi ada baris sendiri (Sesi 1, Sesi 2); tekan baris tu untuk lihat sesi tu sahaja.', 'The <b>Activity</b> column shows only Workout or Rest. With 2 workouts in a day, each session gets its own row (Session 1, Session 2); tap a row to see just that session.'),
+      T('<b>Custom</b>: pilih bulan, tekan tahun di atas untuk data setahun (anak panah tukar tahun), atau Julat sendiri.', '<b>Custom</b>: pick a month, tap the year at the top for the whole year (arrows switch year), or Custom range.'),
       T('Tekan mana-mana hari untuk lihat, ubah atau padam rekod. Data yang dipadam disalin dulu ke tab <b>DELETED (BACKUP)</b> dalam Google Sheet.', 'Tap any day to view, edit or delete it. Deleted data is first copied to the <b>DELETED (BACKUP)</b> tab in the Google Sheet.')]), ['dash', T('Buka Dashboard', 'Open Dashboard')], 'records dashboard carta chart');
     add('g-set', 'guide', T('Tema, bahasa & tetapan', 'Theme, language & settings'), ul([
       T('Butang bahasa di atas: tukar BM / English. Ikon gear: tulisan besar, sasaran (workout seminggu, tidur, langkah, minit brisk walk, panjang langkah).', 'The language button at the top switches BM / English. Gear icon: large text, goals (workouts a week, sleep, steps, brisk-walk minutes, stride length).'),
@@ -5035,17 +5035,15 @@
     var isD = fltId === 'dFilter', cur = isD ? RANGE : RREC, t = (isD ? (DASH && DASH.today) : REC_TODAY) || todayKey();
     var ty = +t.slice(0, 4), tm = t.slice(0, 7);
     var y = year || (/^[my]:/.test(cur) ? +cur.slice(2, 6) : ty); MM_YEAR = y;
-    // years that have any data (plus this year), newest first — tap one to see that whole year
-    var fy = ty; [].concat((REC || []).map(function (x) { return x.date; }), (SLEEP_ALL || []).map(function (x) { return x.d; }), (WALK_ALL || []).map(function (x) { return x.d; }), DASH ? DASH.days.map(function (x) { return x.d; }) : []).forEach(function (k) { var v = +String(k).slice(0, 4); if (v > 1999 && v < fy) fy = v; });
-    var YRS = []; for (var yv = ty; yv >= fy; yv--) YRS.push(yv);
     var en = S.lang === 'en', MS = en ? MON_LONG_EN : MON_LONG_BM, months = [];
     for (var i = 1; i <= 12; i++) months.push(y + '-' + ('0' + i).slice(-2));          // Jan .. Dec
-    MM.innerHTML = '<div class="mmy"><small>' + (en ? 'Whole year' : 'Setahun') + '</small>' + YRS.map(function (v) { return '<button type="button" data-yr="' + v + '" class="' + (cur === 'y:' + v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div><div class="mmh"><button type="button" class="yn" data-y="' + (y - 1) + '" aria-label="Tahun sebelum">' + ic('right', 'flip') + '</button><b>' + y + '</b>' +
+    // tap the year itself to see that whole year
+    MM.innerHTML = '<div class="mmh"><button type="button" class="yn" data-y="' + (y - 1) + '" aria-label="Tahun sebelum">' + ic('right', 'flip') + '</button><button type="button" class="yb' + (cur === 'y:' + y ? ' on' : '') + '" data-yr="' + y + '" aria-label="' + (en ? 'Whole year ' : 'Setahun ') + y + '">' + y + '</button>' +
       '<button type="button" class="yn" data-y="' + (y + 1) + '"' + (y >= ty ? ' disabled' : '') + ' aria-label="Tahun seterusnya">' + ic('right') + '</button></div>' +
       '<div class="mml">' + months.map(function (x) {
         var fut = x > tm, on = cur === 'm:' + x;
         return '<button type="button" data-m="' + x + '" class="' + (on ? 'on' : '') + (x === tm ? ' now' : '') + '"' + (fut ? ' disabled' : '') + '>' + MS[+x.slice(5) - 1].slice(0, 3) + '</button>';
-      }).join('') + '</div><button type="button" class="qall" data-m="custom">' + ic('cal') + (en ? 'Custom range…' : 'Julat sendiri…') + (cur === 'custom' ? ic('check', 'qgo') : ic('right', 'qgo')) + '</button>';
+      }).join('') + '</div><small class="mmt">' + (en ? 'Tap the year to select the whole year' : 'Tekan tahun untuk pilih setahun') + '</small><button type="button" class="qall" data-m="custom">' + ic('cal') + (en ? 'Custom range…' : 'Julat sendiri…') + (cur === 'custom' ? ic('check', 'qgo') : ic('right', 'qgo')) + '</button>';
     [].forEach.call(MM.querySelectorAll('.yn'), function (b) { b.onclick = function (e) { e.stopPropagation(); if (!b.disabled) openMonthMenu(fltId, +b.dataset.y); }; });
     [].forEach.call(MM.querySelectorAll('[data-m], [data-yr]'), function (b) {
       b.onclick = function (e) {
