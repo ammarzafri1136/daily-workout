@@ -1680,6 +1680,21 @@
   body.dark .htabs button.on, body.dark .dtabs button.on { color:color-mix(in srgb, var(--accent) 40%, #fff) !important; }
   .sleep.walk h2 .ti.ih-walk { color:var(--walk); width:27px !important; height:27px !important; overflow:visible; }
   .ch h4 .hic.hwl { color:var(--walk); }
+  /* summary under history heatmaps */
+  .hsum { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .hsc { display:grid; grid-template-columns:repeat(auto-fit, minmax(70px, 1fr)); gap:6px; }
+  .hsc span { display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:8px 10px; border-radius:12px; background:var(--tile); font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.2; }
+  .hsc span i { width:10px; height:10px; border-radius:3px; margin-bottom:3px; } .hsc span b { font-size:18px; font-weight:800; color:var(--ink); }
+  .hsf { border-radius:12px; background:var(--tile); }
+  .hsh { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; font-weight:800; font-size:14px; color:var(--ink); }
+  .hsh small { font-weight:600; color:var(--muted); } .hsh > span:first-child { flex:1; }
+  .hsd { display:flex; gap:4px; } .hsd i { font-style:normal; min-width:20px; height:20px; border-radius:999px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:800; }
+  .hsh .hsv { width:16px; height:16px; color:var(--muted); transition:transform .25s; } .hsf.on .hsh .hsv { transform:rotate(180deg); }
+  .hsw { display:grid; grid-template-rows:0fr; transition:grid-template-rows .28s ease; } .hsf.on .hsw { grid-template-rows:1fr; }
+  .hsw > div { overflow:hidden; min-height:0; padding:0 10px; display:flex; flex-direction:column; gap:6px; } .hsf.on .hsw > div { padding-bottom:10px; }
+  .hst2 { display:flex; gap:10px; align-items:flex-start; padding:9px 10px; border-radius:10px; background:var(--paper); }
+  .hst2 .hsi { flex:none; width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; } .hst2 .hsi .ico { width:17px; height:17px; }
+  .hst2 b { font-size:13.5px; } .hst2 p { margin:2px 0 0; font-size:12.5px; color:var(--muted); line-height:1.4; }
   /* folding dashboard sections */
   .ch.fold { padding:0 !important; }
   .ch.fold > h4 { margin:0 !important; padding:13px 14px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
@@ -3112,7 +3127,7 @@
       statRow(null, [[fmtN(steps), T('Jumlah langkah', 'Total steps'), 'k-avg'], [km.toFixed(1) + ' km', T('Jarak', 'Distance'), 'k-km'], [hm(min), T('Masa', 'Time'), 'k-min'], [cad ? Math.round(cad) + '/m' : '–', T('Kadar', 'Cadence'), 'k-cad']]);
     [].forEach.call($('kKpi').querySelectorAll('[data-k]'), function (b) { b.onclick = function () { openWalkKpi(b.dataset.k, rows, rg); }; });
     renderStepsChart(rows, rg);
-    renderHeat(all, rg, { el: 'cWalkHeat', col: walkTone, ring: isBrisk, lab: function (x) { return fmtN(wTot(x)) + (en ? ' steps' : ' langkah'); },
+    renderHeat(all, rg, { el: 'cWalkHeat', sum: walkHeatSum, col: walkTone, ring: isBrisk, lab: function (x) { return fmtN(wTot(x)) + (en ? ' steps' : ' langkah'); },
       tip: function (x) { return isoToDmy(x.d) + (x.min ? ': brisk ' + fmtN(x.steps) + ' / ' + x.min + ' min' : ''); },
       legend: (function () { var b = cssV('--walk'); return '<div class="hml"><span style="--c:' + toneOf(b, 0) + '">' + T('Bawah 60%', 'Under 60%') + '</span><span style="--c:' + toneOf(b, 1) + '">60–99%</span><span style="--c:' + toneOf(b, 2) + '">' + T('Capai target', 'Goal hit') + '</span><span style="--c:' + toneOf(b, 3) + '">150%+</span><span class="hring">' + T('Brisk walk', 'Brisk walk') + '</span></div>'; })() });
     var top = function (f, ok) { return all.filter(ok || function () { return true; }).reduce(function (a, x) { return !a || f(x) > f(a) ? x : a; }, null); };
@@ -3354,6 +3369,7 @@
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-11-29', ['Setiap History di Dashboard (Workout, Tidur, Jalan) kini ada ringkasan bilangan hari ikut kategori untuk tempoh yang dipilih (contoh: bawah 7j / 7–8j / lebih 8j / tiada rekod), dan Ringkasan & cadangan yang boleh dibuka, sama macam di Rekod.', 'Every History on the Dashboard (Workout, Sleep, Walk) now shows how many days fall in each band for the chosen range (e.g. under 7h / 7–8h / over 8h / not logged), plus a foldable Summary & tips like in Records.'], 'g-rec'],
     ['2026-11-27', ['Pembetulan: pemilih masa TARGET dan ACTUAL kini dibaca sebagai jam:minit (00:25 = 25 minit, 01:10 = 70 minit). Sebelum ni 00:25 dibaca sebagai 25 saat dan keluar amaran "out of range".', 'Fix: the TARGET and ACTUAL time pickers now read as hours:minutes (00:25 = 25 minutes, 01:10 = 70 minutes). Before, 00:25 was read as 25 seconds and showed an "out of range" warning.'], 'g-timer'],
     ['2026-11-26', ['Kesan pudar di atas bar bawah dinaikkan sedikit (3px).', 'The fade above the bottom bar now starts slightly higher (3px).'], 'g-rec'],
     ['2026-11-26', ['Jadual Rekod: lajur Aktiviti kini hanya Workout atau Rehat. Kalau kau buat 2 sesi workout sehari, setiap sesi dapat baris sendiri (Sesi 1, Sesi 2) — tekan untuk lihat sesi tu sahaja. Bila ada lagi isi di bawah, kandungan kini pudar di belakang bar bawah.', 'Records table: the Activity column now shows only Workout or Rest. Two workouts on one day get a row each (Session 1, Session 2) — tap one to see just that session. When there is more to scroll, content now fades out behind the bottom bar.'], 'g-rec'],
@@ -4029,7 +4045,7 @@
 
     renderSleepPerf();
     // workout heatmap: blue = workout (shows minutes), yellow = rest day
-    renderHeat(DASH.days, dRange(), { el: 'cWHeat',
+    renderHeat(DASH.days, dRange(), { el: 'cWHeat', sum: workHeatSum,
       col: function (x) { return x.a === 'Workout' ? toneOf(penC, !x.min ? 2 : x.min < 10 ? 0 : x.min < 20 ? 1 : x.min < 40 ? 2 : 3) : restC; },
       lab: function (x) { return x.a === 'Workout' ? (x.min ? Math.round(x.min) + 'm' : '✓') : 'R'; },
       tip: function (x) { return isoToDmy(x.d) + ': ' + (x.a === 'Workout' ? 'Workout' + (x.min ? ' ' + Math.round(x.min) + ' min' : '') + (x.reps ? ', ' + x.reps + ' reps' : '') : 'Rehat'); },
@@ -5147,6 +5163,68 @@
     [].forEach.call($('sKpi').querySelectorAll('[data-k]'), function (b) { b.onclick = function () { openKpi(b.dataset.k); }; });
     renderHeat(all, rg);
   }
+  // ---- summary under each history heatmap: count per band for the chosen range + short tips (folds like Records' Summary & tips) ----
+  var HSUM_OPEN = {}; try { HSUM_OPEN = JSON.parse(localStorage.getItem('dw-hsum') || '{}') || {}; } catch (e) {}
+  function heatSum(r, key) {
+    if (!r) return '';
+    var en = S.lang === 'en', tone = { act: '#ef4444', watch: '#f59e0b', good: '#22c55e', info: '#3b82f6' };
+    var cnt = '<div class="hsc">' + r.counts.map(function (c) { return '<span><i style="background:' + c[1] + '"></i><b>' + c[2] + '</b>' + c[0] + '</span>'; }).join('') + '</div>';
+    var tips = r.tips.filter(Boolean);
+    var fold = tips.length ? '<div class="hsf' + (HSUM_OPEN[key] ? ' on' : '') + '"><button type="button" class="hsh"><span>' + (en ? 'Summary & tips' : 'Ringkasan & cadangan') + '<small> · ' + tips.length + '</small></span>' +
+      '<span class="hsd">' + ['act', 'watch', 'good', 'info'].map(function (t) { var n = tips.filter(function (x) { return x[0] === t; }).length; return n ? '<i style="background:' + tone[t] + '">' + n + '</i>' : ''; }).join('') + '</span>' + ic('down', 'hsv') + '</button>' +
+      '<div class="hsw"><div>' + tips.map(function (x) { return '<div class="hst2"><i class="hsi" style="color:' + tone[x[0]] + ';background:color-mix(in srgb,' + tone[x[0]] + ' 14%, transparent)">' + ic(x[1]) + '</i><div><b>' + x[2] + '</b><p>' + x[3] + '</p></div></div>'; }).join('') + '</div></div></div>' : '';
+    return '<div class="hsum">' + cnt + fold + '</div>';
+  }
+  function sleepHeatSum(L, days, from, to) {
+    var en = S.lang === 'en', T = function (b, e) { return en ? e : b; }, lo = slLo(), hi = slHi();
+    var sh = L.filter(function (x) { return x.h < lo; }).length, ok = L.filter(function (x) { return x.h >= lo && x.h <= hi; }).length, lg = L.filter(function (x) { return x.h > hi; }).length, miss = Math.max(0, days - L.length);
+    var tips = [];
+    if (L.length) {
+      var avg = L.reduce(function (a, x) { return a + x.h; }, 0) / L.length, late = L.filter(function (x) { return isLate(x.start); }).length;
+      var bt = L.map(function (x) { var c = clockMin(x.start); return c === null ? null : (c < 12 * 60 ? c + 1440 : c); }).filter(function (c) { return c !== null; });
+      var mean = bt.reduce(function (a, c) { return a + c; }, 0) / (bt.length || 1), sd = Math.sqrt(bt.reduce(function (a, c) { return a + (c - mean) * (c - mean); }, 0) / (bt.length || 1));
+      tips.push(avg < lo ? ['act', 'bed', T('Purata ' + hm(avg * 60), 'Average ' + hm(avg * 60)), T('Bawah sasaran ' + slTxt() + '. Cuba tidur 30 minit lebih awal.', 'Below your ' + slTxt() + ' target. Try going to bed 30 minutes earlier.')]
+        : avg > hi ? ['watch', 'bed', T('Purata ' + hm(avg * 60), 'Average ' + hm(avg * 60)), T('Lebih dari ' + hi + 'j — tidur terlalu lama boleh buat badan lesu.', 'Over ' + hi + 'h — too much sleep can leave you groggy.')]
+        : ['good', 'bed', T('Purata ' + hm(avg * 60), 'Average ' + hm(avg * 60)), T('Dalam julat sihat ' + slTxt() + '. Kekalkan!', 'In the healthy ' + slTxt() + ' range. Keep it up!')]);
+      tips.push(ok / L.length >= .7 ? ['good', 'check', T(ok + '/' + L.length + ' malam cukup tidur', ok + '/' + L.length + ' nights on target'), T('Kebanyakan malam dalam julat sasaran.', 'Most nights were in your target range.')]
+        : ['watch', 'moon', T('Hanya ' + ok + '/' + L.length + ' malam cukup tidur', 'Only ' + ok + '/' + L.length + ' nights on target'), T('Sasarkan sekurang-kurangnya 5 malam seminggu dalam julat ' + slTxt() + '.', 'Aim for at least 5 nights a week in the ' + slTxt() + ' range.')]);
+      if (late) tips.push([late * 2 >= L.length ? 'act' : 'watch', 'moon', T(late + ' malam tidur lepas 12 malam', late + ' nights asleep after midnight'), T('Masuk tidur sebelum 23:00 bantu badan pulih lebih baik.', 'Getting to bed before 23:00 helps recovery.')]);
+      if (bt.length >= 4) tips.push(sd > 60 ? ['watch', 'clock', T('Waktu tidur tak tetap', 'Irregular bedtime'), T('Beza waktu tidur kau lebih kurang ' + Math.round(sd) + ' minit. Waktu yang tetap bantu tidur lebih lena.', 'Your bedtime varies by about ' + Math.round(sd) + ' minutes. A steady time helps you sleep better.')]
+        : ['good', 'clock', T('Waktu tidur konsisten', 'Steady bedtime'), T('Waktu tidur kau tetap (beza ±' + Math.round(sd) + ' minit). Bagus!', 'Your bedtime is steady (±' + Math.round(sd) + ' min). Nice!')]);
+    }
+    if (miss) tips.push(['info', 'alert', T(miss + ' malam tiada rekod', miss + ' nights not logged'), T('Isi tidur setiap pagi supaya purata lebih tepat.', 'Log sleep each morning so the averages are accurate.')]);
+    return { counts: [[T('bawah ' + lo + 'j', 'under ' + lo + 'h'), '#ef4444', sh], [slTxt(), '#22c55e', ok], [T('lebih ' + hi + 'j', 'over ' + hi + 'h'), '#3b82f6', lg], [T('tiada rekod', 'not logged'), 'var(--soft)', miss]], tips: tips };
+  }
+  function walkHeatSum(L, days) {
+    var en = S.lang === 'en', T = function (b, e) { return en ? e : b; }, g = S.stepGoal || 8000, b = cssV('--walk');
+    var br = L.filter(isBrisk).length, hit = L.filter(function (x) { return wTot(x) >= g; }).length, low = L.length - hit, miss = Math.max(0, days - L.length);
+    var tips = [];
+    if (L.length) {
+      var avg = L.reduce(function (a, x) { return a + wTot(x); }, 0) / L.length, bm = L.reduce(function (a, x) { return a + (isBrisk(x) ? +x.min || 0 : 0); }, 0), perWk = bm / Math.max(1, days / 7);
+      var best = L.reduce(function (a, x) { return !a || wTot(x) > wTot(a) ? x : a; }, null);
+      tips.push(avg >= g ? ['good', 'walk', T('Purata ' + fmtN(Math.round(avg)) + ' langkah', 'Average ' + fmtN(Math.round(avg)) + ' steps'), T('Atas sasaran ' + fmtN(g) + ' sehari. Mantap!', 'Above your ' + fmtN(g) + ' daily goal. Great!')]
+        : ['watch', 'walk', T('Purata ' + fmtN(Math.round(avg)) + ' langkah', 'Average ' + fmtN(Math.round(avg)) + ' steps'), T('Kurang ' + fmtN(Math.round(g - avg)) + ' dari sasaran. Jalan 10 minit lepas makan boleh tambah ~1,000 langkah.', fmtN(Math.round(g - avg)) + ' short of the goal. A 10-minute walk after meals adds ~1,000 steps.')]);
+      tips.push(perWk >= 150 ? ['good', 'clock', T('Brisk walk ' + Math.round(perWk) + ' min/minggu', 'Brisk walk ' + Math.round(perWk) + ' min/week'), T('Capai saranan 150 minit seminggu.', 'Meets the 150 min/week guideline.')]
+        : ['watch', 'clock', T('Brisk walk ' + Math.round(perWk) + ' min/minggu', 'Brisk walk ' + Math.round(perWk) + ' min/week'), T('Saranan 150 minit seminggu — tambah ' + Math.round(150 - perWk) + ' minit lagi.', 'The guideline is 150 min/week — add ' + Math.round(150 - perWk) + ' more.')]);
+      if (best) tips.push(['info', 'trophy', T('Hari terbaik: ' + isoToDmy(best.d).slice(0, 5), 'Best day: ' + isoToDmy(best.d).slice(0, 5)), T(fmtN(wTot(best)) + ' langkah.', fmtN(wTot(best)) + ' steps.')]);
+    }
+    if (miss) tips.push(['info', 'alert', T(miss + ' hari tiada rekod', miss + ' days not logged'), T('Isi langkah dari jam setiap hari supaya trend lebih tepat.', 'Log steps from your watch each day for a truer trend.')]);
+    return { counts: [[T('brisk walk', 'brisk walk'), cssV('--brk') || '#f59e0b', br], [T('capai sasaran', 'goal hit'), toneOf(b, 2), hit], [T('bawah sasaran', 'below goal'), toneOf(b, 0), low], [T('tiada rekod', 'not logged'), 'var(--soft)', miss]], tips: tips };
+  }
+  function workHeatSum(L, days, from) {
+    var en = S.lang === 'en', T = function (b, e) { return en ? e : b; }, wg = S.weekGoal || 4;
+    var W = L.filter(function (x) { return x.a === 'Workout'; }), Rr = L.filter(function (x) { return x.a !== 'Workout'; }), miss = Math.max(0, days - L.length);
+    var tips = [], perWk = W.length / Math.max(1, days / 7);
+    if (L.length) {
+      tips.push(perWk >= wg ? ['good', 'dumbbell', T(perWk.toFixed(1) + ' workout seminggu', perWk.toFixed(1) + ' workouts a week'), T('Capai sasaran ' + wg + ' seminggu. Teruskan!', 'On your ' + wg + '/week target. Keep going!')]
+        : ['act', 'dumbbell', T(perWk.toFixed(1) + ' workout seminggu', perWk.toFixed(1) + ' workouts a week'), T('Bawah sasaran ' + wg + '. Rancang hari workout awal minggu.', 'Below your ' + wg + ' target. Plan workout days at the start of the week.')]);
+      var gap = 0, run = 0; for (var k = from, i = 0; i < days; i++, k = addDays(k, 1)) { var x = L.filter(function (z) { return z.d === k; })[0]; if (x && x.a === 'Workout') run = 0; else { run++; if (run > gap) gap = run; } }
+      if (gap >= 3) tips.push(['watch', 'coffee', T(gap + ' hari berturut tanpa workout', gap + ' days in a row without a workout'), T('Rehat panjang boleh jatuhkan prestasi. Sesi pendek 10 minit pun cukup untuk kekal aktif.', 'Long breaks can lower performance. Even a 10-minute session keeps you going.')]);
+      var mins = W.filter(function (x) { return x.min; }); if (mins.length) { var am = mins.reduce(function (a, x) { return a + x.min; }, 0) / mins.length; tips.push(['info', 'clock', T('Purata ' + Math.round(am) + ' minit setiap sesi', 'Average ' + Math.round(am) + ' min per session'), am < 20 ? T('Cuba panjangkan kepada 20–30 minit bila boleh.', 'Try stretching it to 20–30 minutes when you can.') : T('Tempoh sesi yang baik.', 'A good session length.')]); }
+      var rv = W.filter(function (x) { return x.review; }).length; if (rv) tips.push(['watch', 'alert', T(rv + ' sesi perlu disemak', rv + ' sessions need review'), T('Buka rekod bertanda ⚠ di Rekod dan simpan semula.', 'Open the ⚠ records in Records and save them again.')]);
+    }
+    return { counts: [['Workout', toneOf(cssV('--wk'), 2), W.length], [T('rehat', 'rest'), cssV('--rest'), Rr.length], [T('tiada rekod', 'not logged'), 'var(--soft)', miss]], tips: tips };
+  }
   function renderHeat(all, rg, o) {
     o = o || {};
     var el = $(o.el || 'cHeat'), byD = {}; all.forEach(function (x) { byD[x.d] = x; });
@@ -5175,9 +5253,12 @@
         var bg = colOf(x);
         return '<i class="has' + (o.ring && o.ring(x) ? ' ring' : '') + '" data-d="' + key + '" style="background:' + bg + ';color:' + (lum(bg) > 0.6 ? '#111' : '#fff') + '" title="' + esc(tip(x) + ' · ' + labOf(x)) + '">' + d + '</i>';
       }).join('') + '</div></div></div>';
+    var sumHtml = '';
+    try { var inR = all.filter(function (x) { return x.d >= from && x.d <= to; }), days = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1; sumHtml = heatSum((o.sum || sleepHeatSum)(inR, days, from, to), o.el || 'cHeat'); } catch (e) {}
     html += o.legend || '<div class="hml"><span style="--c:#ef4444">Bawah ' + slLo() + 'j</span><span style="--c:#22c55e">' + slTxt() + '</span><span style="--c:#3b82f6">Lebih ' + slHi() + 'j</span></div>';
-    el.innerHTML = html;
+    el.innerHTML = html + sumHtml;
     [].forEach.call(el.querySelectorAll('[data-d]'), function (c) { c.onclick = function () { openDetail(c.dataset.d); }; });
+    var hf = el.querySelector('.hsf'); if (hf) hf.querySelector('.hsh').onclick = function () { var on = hf.classList.toggle('on'); HSUM_OPEN[o.el || 'cHeat'] = on; try { localStorage.setItem('dw-hsum', JSON.stringify(HSUM_OPEN)); } catch (e) {} };
     var w = el.querySelector('.hst-s'); if (w) w.scrollLeft = w.scrollWidth;
     var h4 = el.parentNode && el.parentNode.querySelector('h4'), hint = h4 && h4.querySelector('.drag');
     if (h4 && !hint) { hint = document.createElement('small'); hint.className = 'drag'; hint.textContent = S.lang === 'en' ? 'Drag to see more' : 'Seret untuk lihat lagi'; h4.appendChild(hint); }
