@@ -1830,6 +1830,72 @@
   .title h1 .ti { color:var(--wk) !important; }
   .pal .pd i { width:13px; height:13px; margin-left:-4px; }
 </style>
+<style id="unslop">
+/* unslop pass — Rep & Rest. Quiet chrome, one accent, no glass, sentence case.
+   Direction: a training logbook. Calm, exact, a little warm. Signature: a status dot for done days. */
+
+/* 2 · Color — one neutral ramp, one accent */
+:root { --page:#f4f4f3; --paper:#ffffff; --tile:#f5f5f4; --soft:#eeeeec; --line:#e6e6e3; --rule:#ebebe8; --edge:#d9d9d5;
+  --ink:#1a1a19; --muted:#6f6f6b; --accent:#2f5d50; --sleepc:#6b6b9a; }
+body.dark { --page:#121211; --paper:#1b1b1a; --tile:#252524; --soft:#222221; --line:#333331; --rule:#2a2a29; --edge:#3a3a38;
+  --ink:#ecece9; --muted:#9a9a95; --accent:#8fc7b0; }
+
+/* heading icons carry no color of their own */
+.ti, .sleep .ti, .sleep h2 .ti.ih-bed, .sleep h2 .ti.ih-lmoon,
+.ch h4 .hic, .ch h4 .hic.pbic, .ch h4 .hic.hwk { color:var(--muted) !important; }
+.kl.tip .pbt { color:var(--muted); }
+
+/* 2 · No glass, no glow: the tab bar is a plain surface with a hairline */
+#btmFade { display:none; }
+.tabs, body.dark .tabs, body.csurf .tabs { background:var(--paper) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  border:1px solid var(--line) !important; box-shadow:none !important; }
+.tabs::after, body.dark .tabs::after, body.csurf .tabs::after { display:none !important; }
+.tabs::before, body.dark .tabs::before, body.csurf .tabs::before { background:var(--tile) !important; border:1px solid var(--line) !important; box-shadow:none !important;
+  transition:transform .2s cubic-bezier(.2,.7,.2,1) !important; }
+.tabs button.on, body.dark .tabs button.on, body.csurf .tabs button.on { color:var(--ink) !important; }
+.nav { backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--page); }
+
+/* 2 · Shadows become hairlines */
+.ib, .tabs button, .cp .seg button.on, .card, .box, .ch, .ck { box-shadow:none !important; }
+.ib { border:1px solid var(--line); }
+.card, .ch, .sleep, .walk, .recent { border:1px solid var(--line); }
+
+/* 2 · The pain-break pill and warning tints stay quiet */
+#pbBtn, .tp .tpw, .exh .pb { background:var(--tile) !important; color:var(--muted) !important; }
+body.dark #pbBtn { color:var(--muted) !important; }
+.pbr .pbn em { background:var(--tile); color:var(--ink); }
+
+/* 3 · Type — sentence case, no tracking on small labels, weights 400 / 500 / 600 */
+.kl .grp, .sheet h4, .dayname, .wlab, .lt small, #days .dth, #wkReport small, .wst span, .cpo, .box .k, .k {
+  text-transform:none !important; letter-spacing:0 !important; }
+.tabs button { font-weight:500 !important; }
+.tabs button.on { font-weight:600 !important; }
+h1, h2, .title { font-weight:600 !important; letter-spacing:-.01em; }
+.save, .chip.on, .rsel .rcur, .rest, .clear { font-weight:600 !important; }
+
+/* 4 · Details — one accent for the primary action only */
+.save, .chip.on, .rsel .rcur { box-shadow:none !important; }
+.rest, .clear { background:var(--tile) !important; color:var(--ink) !important; box-shadow:none !important; border:1px solid var(--line); }
+.lord, lord-icon { filter:grayscale(1); }
+
+/* 9 · Motion — nothing loops for decoration */
+.ch h4 .hic .ih-bed .zz, .ch h4 .hic .ih-moon .mn,
+.ch h4 .hic .ih-dumbbell .puh, .ch h4 .hic .ih-dumbbell .pub, .ch h4 .hic .ih-dumbbell .pua { animation:none !important; }
+
+/* 3 · Sentence case without touching the BM/EN translation keys */
+.k, .box .k, .save, .clear:not(.ib), .dayname, .sheet h4, .kl .grp, .wlab, #days .dth { text-transform:lowercase !important; }
+.k::first-letter, .box .k::first-letter, .save::first-letter, .dayname::first-letter, .sheet h4::first-letter, .kl .grp::first-letter, .wlab::first-letter, #days .dth::first-letter { text-transform:uppercase; }
+.save { display:block; }
+
+
+/* dark mode: text on the light accent must be dark */
+body.dark .save, body.dark .chip.on, body.dark .rsel .rcur, body.dark .mm2 .yb.on, body.dark .mm2 .mml button.on,
+body.dark .tp .tpnew button, body.dark .tped-f .tpact .set, body.dark #restPop .chip.on, body.dark .rkp .tpc.on,
+body.dark #sw.sw.has .swfill { color:#121211 !important; }
+
+/* entered values use the pen colour from the palette, not a stray royal blue */
+input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
+</style>
 <script>
   var ROWS = 5, ROUNDS = 5, DRAFT_KEY = 'dw-draft-v1';
   var REASONS = ['Recovery', 'Muscle soreness', 'Busy schedule', 'Feeling unwell', 'Other'];
@@ -4320,7 +4386,7 @@
   // ---------------- Settings (saved on this phone) ----------------
   // colour combos for the data: [name, workout light, workout dark, rest light, rest dark, rest text (light), accent light, accent dark]
   var PALS = [
-    ['Klasik', '#7c3aed', '#a78bfa', '#b4b1cc', '#8f8bb0', '#625e85', '#2f6fed', '#3b82f6'],
+    ['Klasik', '#2f5d50', '#8fc7b0', '#c9c8c0', '#8f8e86', '#6a6962', '#2f5d50', '#8fc7b0'],
     ['Lautan', '#0284c7', '#38bdf8', '#a9bccb', '#8399ab', '#55697a', '#0d9488', '#14b8a6', ['#ffffff', '#e9f3f9', '#132330', '#08131b']],
     ['Senja', '#ea580c', '#fb923c', '#c8b6aa', '#a08a7c', '#7a6254', '#e11d48', '#f43f5e', ['#fffaf4', '#f6ece2', '#2a1d19', '#160f0d']],
     ['Neon', '#db2777', '#f472b6', '#bcaed0', '#968ab0', '#6c5f86', '#7c3aed', '#8b5cf6', ['#ffffff', '#f2eefb', '#1c1531', '#0c0919']],
@@ -4328,8 +4394,8 @@
     ['Grafit', '#334155', '#cbd5e1', '#a3abb7', '#858d99', '#5b6370', '#475569', '#64748b', ['#ffffff', '#eaecef', '#23272e', '#14171b']]
   ];   // optional 9th item: surfaces [panel light, background light, panel dark, background dark]
   var PAL_EN = ['Classic', 'Ocean', 'Sunset', 'Neon', 'Forest', 'Graphite'];
-  var PAL_WALK = ['#14b8a6', '#8b5cf6', '#14b8a6', '#84cc16', '#0ea5e9', '#14b8a6'];
-  var PAL_SLEEP = ['#ec4899', '#ec4899', '#8b5cf6', '#60a5fa', '#8b5cf6', '#8b5cf6'];   // sleep colour per combo (differs from its workout, rest and walk colours)   // walk colour per combo (contrasts with its workout/rest colours)
+  var PAL_WALK = ['#b9822f', '#8b5cf6', '#14b8a6', '#84cc16', '#0ea5e9', '#14b8a6'];
+  var PAL_SLEEP = ['#6b6b9a', '#ec4899', '#8b5cf6', '#60a5fa', '#8b5cf6', '#8b5cf6'];   // sleep colour per combo (differs from its workout, rest and walk colours)   // walk colour per combo (contrasts with its workout/rest colours)
   function palNow(dark) {        // -> {wk, rest, restTx, acc}
     if (S.palette === 'custom') {
       var P0 = PALS[0], wk = S.cWk || (dark ? P0[2] : P0[1]), acc = S.cAcc || (dark ? P0[7] : P0[6]), rs = S.cRest ? null : restOf(wk, dark), rest = S.cRest || rs.rest;
@@ -4345,7 +4411,7 @@
     return dark ? { rest: m(wk, '#26262e', .55), tx: m(wk, '#e5e7eb', .35) } : { rest: m(wk, '#ffffff', .68), tx: m(wk, '#4b5563', .45) };
   }
   var PENS = [ // [name, bright-mode colour, dark-mode colour]
-    ['Biru', '#1d4ed8', '#93c5fd'], ['Hijau', '#15803d', '#86efac'], ['Merah', '#b91c1c', '#fca5a5'],
+    ['Tinta', '#2f5d50', '#8fc7b0'], ['Hijau', '#15803d', '#86efac'], ['Merah', '#b91c1c', '#fca5a5'],
     ['Ungu', '#7e22ce', '#d8b4fe'], ['Oren', '#c2410c', '#fdba74'], ['Hitam', '#111111', '#f5f5f4']];
   var HEADS = [
     ['Hitam', '#111111', '#e7e5e4'], ['Biru', '#1e3a8a', '#93c5fd'], ['Hijau', '#14532d', '#86efac'],
