@@ -2010,7 +2010,7 @@ body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:1
 #habitCard .hps.late i { background:color-mix(in srgb, var(--hb) 45%, var(--paper)); border-color:transparent; color:var(--ink); }
 #habitCard .hps.miss i { border-style:dashed; color:var(--muted); }
 #habitCard .hps small { font-size:11px; color:var(--muted); }
-#habitCard .hbhint, .hsh .hbhint { margin:8px 0 0; font-size:11px; color:var(--muted); }
+#habitCard .hbhint, .hbsh .hbhint { margin:8px 0 0; font-size:11px; color:var(--muted); }
 #habitCard .hbsl { display:flex; flex-direction:column; gap:4px; }
 #habitCard .hss { all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; padding:6px 4px; border-radius:10px; }
 #habitCard .hss i { flex:none; width:30px; height:30px; border-radius:50%; border:2px solid var(--hring); display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
@@ -2038,14 +2038,14 @@ body.dark #habitCard .hb.bad .hbi { color:#fca5a5; }
 #habitCard .hbown { background:var(--tile); border:1px solid var(--line); }
 .hssave { background:var(--accent); color:#fff; } body.dark .hssave { color:#121211; }
 .hsdel { color:#b91c1c; } body.dark .hsdel { color:#fca5a5; }
-.hsh { display:block; padding:2px 0 16px; } .hsh .grp { margin:14px 2px 6px; font-size:13px; font-weight:600; color:var(--muted); }
-.hsh .hsr { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
-.hsh .hsc { all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:500; background:var(--tile); border:1px solid var(--line); color:var(--ink); display:inline-flex; align-items:center; }
-.hsh .hsc.on { background:var(--accent); border-color:var(--accent); color:#fff; } body.dark .hsh .hsc.on { color:#121211; }
-.hsh .hsic .hsc { padding:7px; } .hsh .hsc .ico { width:18px; height:18px; }
-.hsh .hsin { width:100%; box-sizing:border-box; border-radius:12px; padding:11px 13px; font-size:15px; margin-bottom:6px; border:1px solid var(--line) !important; background:var(--tile) !important; color:var(--ink); outline:none; }
-.hsh .hsin:focus { border-color:var(--accent) !important; }
-.hsh .hsg[hidden] { display:none; }
+.hbsh { display:block; padding:2px 0 16px; } .hbsh .grp { margin:14px 2px 6px; font-size:13px; font-weight:600; color:var(--muted); }
+.hbsh .hsr { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.hbsh .hsc { all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:500; background:var(--tile); border:1px solid var(--line); color:var(--ink); display:inline-flex; align-items:center; }
+.hbsh .hsc.on { background:var(--accent); border-color:var(--accent); color:#fff; } body.dark .hbsh .hsc.on { color:#121211; }
+.hbsh .hsic .hsc { padding:7px; } .hbsh .hsc .ico { width:18px; height:18px; }
+.hbsh .hsin { width:100%; box-sizing:border-box; border-radius:12px; padding:11px 13px; font-size:15px; margin-bottom:6px; border:1px solid var(--line) !important; background:var(--tile) !important; color:var(--ink); outline:none; }
+.hbsh .hsin:focus { border-color:var(--accent) !important; }
+.hbsh .hsg[hidden] { display:none; }
 
 /* entered values use the pen colour from the palette, not a stray royal blue */
 input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
@@ -3880,7 +3880,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Tekan bulatan setiap surah bila dah baca; siap bila semua surah dibaca. Guna Jadual untuk hari tertentu (cth. Al-Kahf hari Jumaat).', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Tap each surah’s circle when read; done when all are read. Use Schedule for set days (e.g. Al-Kahf on Friday).'),
       T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
       T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.'),
-      T('<b>Dashboard → Tabiat</b>: graf kemajuan harian (% siap setiap hari; tekan bar untuk baca), % konsisten (tabiat baik yang siap ÷ yang dijadualkan), hari sempurna dan streak, kalendar sejarah (tekan hari untuk buka di Home), setiap tabiat, rumusan Solat (berjemaah / awal / tunai / lewat / terlepas) dan Al-Quran (jumlah m/s, kedudukan, anggaran khatam). Ikut tempoh penapis di atas.', '<b>Dashboard → Habits</b>: a daily progress chart (% done each day; tap a bar to read it), consistency % (good habits done ÷ scheduled), perfect days and streaks, a history calendar (tap a day to open it on Home), each habit, a prayer summary (jamaah / early / prayed / late / missed) and Al-Quran (total pages, position, finish estimate). Follows the period filter above.'),
+      T('<b>Dashboard → Tabiat</b>: graf kemajuan harian (% siap setiap hari, kira separa — cth. 2/5 waktu solat = 40% untuk tabiat tu; tekan bar untuk baca), % konsisten (tabiat baik yang siap ÷ yang dijadualkan), hari sempurna dan streak, kalendar sejarah (tekan hari untuk buka di Home), setiap tabiat, rumusan Solat (berjemaah / awal / tunai / lewat / terlepas) dan Al-Quran (jumlah m/s, kedudukan, anggaran khatam). Ikut tempoh penapis di atas.', '<b>Dashboard → Habits</b>: a daily progress chart (% done each day with partial credit — e.g. 2 of 5 prayers = 40% for that habit; tap a bar to read it), consistency % (good habits done ÷ scheduled), perfect days and streaks, a history calendar (tap a day to open it on Home), each habit, a prayer summary (jamaah / early / prayed / late / missed) and Al-Quran (total pages, position, finish estimate). Follows the period filter above.'),
       T('Titik kecil warna tema di bawah hari dalam strip minggu = semua tabiat siap hari tu (titik ungu = sasaran langkah).', 'A small theme-coloured dot under a day on the week strip = every habit done that day (the purple dot = step goal).')]), null, 'tabiat habit habits solat prayer quran al-quran clean bad buruk vape rokok air');
     add('g-rec', 'guide', T('Records & Dashboard', 'Records & Dashboard'), ul([
       T('<b>Data tak lengkap</b> (Home): notis merah lembut bila ada hari dalam 7 hari lepas (bukan hari ini) yang belum diisi untuk tab yang dibuka — Workout/rehat, Tidur atau langkah harian. Hanya dikira dari hari pertama kau guna fungsi tu. <b>Isi</b> terus letak tarikh tu dalam kad; <b>×</b> sembunyi sampai esok.', '<b>Missing data</b> (Home): a soft red notice when any of the last 7 days (not today) has nothing logged for the open tab — workout/rest, sleep or daily steps. It only counts from the first day you used that feature. <b>Fill</b> puts that date in the card; <b>×</b> hides it until tomorrow.'),
@@ -5430,7 +5430,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     DBACK = null; $('detailBack').style.display = 'none';
     $('dTitle').textContent = h ? T('Ubah tabiat', 'Edit habit') : T('Tambah tabiat', 'Add habit');
     var chip = function (name, val, cur, lab) { return '<button type="button" class="hsc' + (String(cur) === String(val) ? ' on' : '') + '" data-' + name + '="' + val + '">' + lab + '</button>'; };
-    $('dBody').innerHTML = '<div class="hsh">' + (h ? '' : '<div class="grp">' + T('Templat cepat', 'Quick templates') + '</div>' + tplChips()) +
+    $('dBody').innerHTML = '<div class="hbsh">' + (h ? '' : '<div class="grp">' + T('Templat cepat', 'Quick templates') + '</div>' + tplChips()) +
       '<div class="grp">' + T('Kategori', 'Category') + '</div><div class="hsr">' + chip('k', 'good', e.kind, T('Baik · bina', 'Good · build')) + chip('k', 'bad', e.kind, T('Buruk · tinggalkan', 'Bad · quit')) + chip('k', 'prayer', e.kind, T('Solat 5 waktu', 'Prayers')) + chip('k', 'quran', e.kind, 'Al-Quran') + chip('k', 'surah', e.kind, T('Surah pilihan', 'Chosen surahs')) + '</div>' +
       '<div class="grp">' + T('Nama', 'Name') + '</div><input id="hsN" class="hsin" maxlength="40" value="' + esc(e.n || '') + '" placeholder="' + T('cth. Minum air', 'e.g. Drink water') + '">' +
       '<div class="grp">' + T('Ikon', 'Icon') + '</div><div class="hsr hsic">' + HAB_IC.map(function (n) { return '<button type="button" class="hsc' + (e.ic === n ? ' on' : '') + '" data-i="' + n + '" aria-label="' + n + '">' + ic(n) + '</button>'; }).join('') + '</div>' +
@@ -5472,12 +5472,19 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     $('detail').classList.add('on'); $('detailBg').classList.add('on');
   }
   // ---------------- Habits dashboard (Dashboard → Habits): consistency, perfect days, per-habit, Solat, Al-Quran ----------------
+  function hFrac(h, d) {   // 0..1 how much of habit h was done on day d (partial credit for prayers, surahs, counts)
+    if (h.kind === 'prayer') return PRAY.filter(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.n !== 'clear' && x.v > 0; }).length / 5;
+    if (h.kind === 'surah') { var S2 = h.surahs || []; return S2.length ? S2.filter(function (n) { var x = hLog(d, h.id + ':' + n); return x && x.v > 0; }).length / S2.length : 0; }
+    var x = hLog(d, h.id); if (!x) return 0;
+    return h.kind === 'quran' || h.type === 'count' ? Math.min(1, x.v / (h.target || 1)) : (x.v > 0 ? 1 : 0);
+  }
   function hDayFrac(d) {   // share of scheduled good habits done on day d (null = nothing scheduled / no habits yet)
     if (!HAB) return null;
     var G = (HAB.habits || []).filter(function (h) { return h.active && h.kind !== 'bad' && hOn(h, d); });
     if (!G.length) return null;
     var dn = G.filter(function (h) { return hDone(h, d); }).length, slip = (HAB.habits || []).some(function (h) { return h.active && h.kind === 'bad' && (hLog(d, h.id) || {}).v > 0; });
-    return { f: dn / G.length, dn: dn, n: G.length, slip: slip, perfect: dn === G.length && !slip };
+    var part = G.reduce(function (a, h) { return a + hFrac(h, d); }, 0) / G.length;
+    return { f: part, dn: dn, n: G.length, slip: slip, perfect: dn === G.length && !slip };
   }
   function hFirst() { var f = null; (HAB && HAB.log || []).forEach(function (x) { if (x.n !== 'clear' && (!f || x.d < f)) f = x.d; }); return f; }
   // small bar chart: rows [{d, v, hi, lab}], o = {max, goal, unit}; tap/drag a bar to read it
@@ -5528,7 +5535,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
         return '<div><b>' + it[0] + '<small>' + it[1] + '</small></b><span>' + it[2] + '</span></div>'; }).join('') + '</div></div>';
     ['cHabHeat', 'cHabList', 'cHabTrend'].forEach(function (id) { $(id).parentNode.style.display = ''; });
     // trend: % done each day (bars), perfect days in full colour
-    hBars('cHabTrend', rows.map(function (r) { return { d: r.d, v: Math.round(100 * r.f), hi: r.perfect, lab: r.dn + '/' + r.n + T(' siap', ' done') }; }), { max: 100, unit: '%', goal: 100 });
+    hBars('cHabTrend', rows.map(function (r) { return { d: r.d, v: Math.round(100 * r.f), hi: r.perfect, lab: r.dn + '/' + r.n + T(' tabiat siap', ' habits done') }; }), { max: 100, unit: '%', goal: 100 });
     var base = cssV('--accent') || '#2f5d50', tone = function (x) { return toneOf(base, x.f >= 1 ? 2 : x.f >= .5 ? 1 : 0); };
     renderHeat(rows, { from: from, to: to }, { el: 'cHabHeat', col: function (x) { return x.f === 0 ? cssV('--soft') || '#ddd' : tone(x); }, ring: null,
       lab: function (x) { return x.dn + '/' + x.n; }, tip: function (x) { return isoToDmy(x.d); },
