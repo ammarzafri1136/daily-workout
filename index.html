@@ -2017,6 +2017,12 @@ body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:1
 #habitCard .hss i .ico { width:16px; height:16px; } #habitCard .hss.on i { background:var(--hb); border-color:var(--hb); color:var(--paper); }
 #habitCard .hss span { display:flex; flex-direction:column; font-size:14px; font-weight:500; } #habitCard .hss small { font-size:11px; color:var(--muted); }
 #habitCard .hss.on span { color:var(--muted); }
+#habitCard .hss.opt i { border-style:dashed !important; } #habitCard .hss.opt.on i { border-style:solid !important; }
+.hbsh .hsu { padding:10px 12px; margin-bottom:8px; border-radius:14px; background:var(--tile); border:1px solid var(--line); }
+.hbsh .hsu1 { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; } .hbsh .hsu1 b { font-size:15px; font-weight:600; }
+.hbsh .hsux { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted); }
+.hbsh .hsu .hsc { background:var(--paper); padding:6px 11px; font-size:12.5px; } .hbsh .hsu .hsc.on { background:var(--accent); }
+.hbsh .hsdd .hsc { min-width:34px; justify-content:center; padding:6px 0; }
 /* empty circles: clearly visible in light and dark */
 #habitCard { --hring:color-mix(in srgb, var(--ink) 32%, transparent); } body.dark #habitCard { --hring:color-mix(in srgb, #fff 55%, transparent); }
 #habitCard .hps i, #habitCard .hbk { border-color:var(--hring) !important; }
@@ -3734,6 +3740,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-12-11', ['Surah pilihan: setiap surah kini boleh wajib setiap hari, wajib hari tertentu (cth. Al-Kahf hari Jumaat) atau pilihan — semua dalam satu tabiat.', 'Chosen surahs: each surah can now be required every day, on set days (e.g. Al-Kahf on Friday) or optional — all in one habit.'], 'g-habit'],
     ['2026-12-11', ['Dashboard → Tabiat dikemas: panel ringkasan baharu, graf kemajuan harian, bar status solat dan graf muka surat Al-Quran. Solat dan Al-Quran kini di atas.', 'Dashboard → Habits refreshed: a new summary panel, a daily progress chart, a prayer status bar and an Al-Quran pages chart. Solat and Al-Quran now sit near the top.'], 'g-habit'],
     ['2026-12-11', ['Baharu: templat Surah pilihan dalam Tabiat — pilih surah sendiri (Al-Kahf, Yasin, Al-Mulk… atau mana-mana 1–114). Bulatan solat lebih jelas dalam mod gelap.', 'New: a Chosen surahs template in Habits — pick your own surahs (Al-Kahf, Yasin, Al-Mulk… or any of 1–114). Prayer circles are clearer in dark mode.'], 'g-habit'],
     ['2026-12-11', ['Baharu: Dashboard → Tabiat. % konsisten, hari sempurna, kalendar sejarah, prestasi setiap tabiat, rumusan Solat 5 waktu dan Al-Quran (anggaran khatam). Titik kecil di strip minggu = semua tabiat siap hari tu.', 'New: Dashboard → Habits. Consistency %, perfect days, a history calendar, each habit’s score, a Five daily prayers summary and Al-Quran (finish estimate). A small dot on the week strip = every habit done that day.'], 'g-habit'],
@@ -3877,7 +3884,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Tabiat baik</b>: Ya/Tidak (tekan bulatan) atau Kiraan (− / + sampai capai sasaran). Jadual setiap hari atau hari tertentu. Cincin di atas tunjuk berapa yang siap; semua siap + tiada tergelincir = <b>hari sempurna</b>.', '<b>Good habits</b>: Yes/No (tap the circle) or Count (− / + up to the goal). Every day or chosen days. The ring shows how many are done; all done + no slips = a <b>perfect day</b>.'),
       T('<b>Tabiat buruk</b>: nombor besar = <b>hari clean</b> (naik sendiri setiap hari). Tekan <b>Tergelincir</b> dua kali (pengesahan) bila terbuat — kaunter mula semula; <b>Batal</b> kalau tersilap. Milestone 1, 3, 7, 14, 30, 60, 90, 180, 365 hari; pilihan RM dijimat sehari.', '<b>Bad habits</b>: the big number is your <b>clean days</b> (it counts up by itself). Tap <b>Slipped</b> twice (to confirm) if it happens — the counter restarts; <b>Undo</b> if it was a mistake. Milestones at 1, 3, 7, 14, 30, 60, 90, 180, 365 days; optional RM saved per day.'),
       T('<b>Solat 5 waktu</b>: tekan setiap waktu untuk tanda; tekan lagi untuk tukar status: tunai → awal waktu → berjemaah → lewat → terlepas → kosong.', '<b>Five daily prayers</b>: tap each prayer to mark it; tap again to change: prayed → early → jamaah → late → missed → blank.'),
-      T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Tekan bulatan setiap surah bila dah baca; siap bila semua surah dibaca. Guna Jadual untuk hari tertentu (cth. Al-Kahf hari Jumaat).', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Tap each surah’s circle when read; done when all are read. Use Schedule for set days (e.g. Al-Kahf on Friday).'),
+      T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Setiap surah ada peraturan sendiri: <b>wajib setiap hari</b>, <b>wajib hari tertentu</b> (cth. Al-Kahf hari Jumaat) atau <b>pilihan</b>. Tabiat siap bila semua surah wajib hari tu dibaca; surah pilihan (bulatan putus-putus) boleh ditanda tapi tak dikira.', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Each surah has its own rule: <b>required every day</b>, <b>required on set days</b> (e.g. Al-Kahf on Friday) or <b>optional</b>. The habit is done when every surah required that day is read; optional surahs (dashed circle) can be ticked but don’t count.'),
       T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
       T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.'),
       T('<b>Dashboard → Tabiat</b>: graf kemajuan harian (% siap setiap hari, kira separa — cth. 2/5 waktu solat = 40% untuk tabiat tu; tekan bar untuk baca), % konsisten (tabiat baik yang siap ÷ yang dijadualkan), hari sempurna dan streak, kalendar sejarah (tekan hari untuk buka di Home), setiap tabiat, rumusan Solat (berjemaah / awal / tunai / lewat / terlepas) dan Al-Quran (jumlah m/s, kedudukan, anggaran khatam). Ikut tempoh penapis di atas.', '<b>Dashboard → Habits</b>: a daily progress chart (% done each day with partial credit — e.g. 2 of 5 prayers = 40% for that habit; tap a bar to read it), consistency % (good habits done ÷ scheduled), perfect days and streaks, a history calendar (tap a day to open it on Home), each habit, a prayer summary (jamaah / early / prayed / late / missed) and Al-Quran (total pages, position, finish estimate). Follows the period filter above.'),
@@ -5314,6 +5321,12 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   var SURAH = "Al-Fatihah|Al-Baqarah|Ali 'Imran|An-Nisa'|Al-Ma'idah|Al-An'am|Al-A'raf|Al-Anfal|At-Taubah|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra'|Al-Kahf|Maryam|Taha|Al-Anbiya'|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Asy-Syu'ara'|An-Naml|Al-Qasas|Al-'Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba'|Fatir|Yasin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Asy-Syura|Az-Zukhruf|Ad-Dukhan|Al-Jathiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adz-Dzariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'ah|Al-Hadid|Al-Mujadalah|Al-Hasyr|Al-Mumtahanah|As-Saff|Al-Jumu'ah|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba'|An-Nazi'at|'Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Insyiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghasyiyah|Al-Fajr|Al-Balad|Asy-Syams|Al-Lail|Ad-Duha|Asy-Syarh|At-Tin|Al-'Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-'Adiyat|Al-Qari'ah|At-Takathur|Al-'Asr|Al-Humazah|Al-Fil|Quraisy|Al-Ma'un|Al-Kauthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split('|');   // 1..114 (index + 1)
   var SUR_POP = [18, 36, 56, 67, 32, 55];   // Al-Kahf, Yasin, Al-Waqi'ah, Al-Mulk, As-Sajdah, Ar-Rahman
   function surN(n) { return SURAH[n - 1] || ('Surah ' + n); }
+  function sRule(h, n) { return (h.sreq && h.sreq[n]) || 'd'; }   // 'd' every day · '-' optional · '5' / '15' = those weekdays (0 Sun..6 Sat)
+  function sReq(h, n, d) { var r = sRule(h, n); return r === 'd' || (r !== '-' && r.indexOf(String(new Date(d + 'T00:00:00').getDay())) >= 0); }
+  function sReqList(h, d) { return (h.surahs || []).filter(function (n) { return sReq(h, n, d); }); }
+  function sRead(h, d, n) { var x = hLog(d, h.id + ':' + n); return !!x && x.v > 0; }
+  function sRuleTxt(r) { var en = S.lang === 'en', DN = en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+    return r === 'd' ? (en ? 'every day' : 'setiap hari') : r === '-' ? (en ? 'optional' : 'pilihan') : r.split('').map(function (c) { return DN[+c]; }).join(', '); }
   function loadHabits() {
     RUN().withSuccessHandler(function (d) { HAB = d || { habits: [], log: [] }; HAB.L = {}; (HAB.log || []).forEach(function (x) { HAB.L[x.d + '|' + x.id] = x; }); renderHabits(); hRefresh(); })
       .withFailureHandler(function () { if (!HAB) { HAB = { habits: [], log: [], L: {} }; renderHabits(); } }).appGetHabits();
@@ -5321,10 +5334,10 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   function hT(bm, en) { return S.lang === 'en' ? en : bm; }
   function hDay() { return HDATE || REC_TODAY || todayKey(); }
   function hLog(d, id) { return HAB && HAB.L[d + '|' + id]; }
-  function hOn(h, d) { if (h.sched === 'daily' || !h.sched) return true; var m = /^days:(.*)$/.exec(h.sched); return !m || m[1].split(',').indexOf(String(new Date(d + 'T00:00:00').getDay())) >= 0; }
+  function hOn(h, d) { if (h.kind === 'surah') return sReqList(h, d).length > 0; if (h.sched === 'daily' || !h.sched) return true; var m = /^days:(.*)$/.exec(h.sched); return !m || m[1].split(',').indexOf(String(new Date(d + 'T00:00:00').getDay())) >= 0; }
   function hDone(h, d) {   // good habit complete on day d?
     if (h.kind === 'prayer') return PRAY.every(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.v > 0; });
-    if (h.kind === 'surah') return (h.surahs || []).length > 0 && h.surahs.every(function (n) { var x = hLog(d, h.id + ':' + n); return x && x.v > 0; });
+    if (h.kind === 'surah') { var RQ = sReqList(h, d); return RQ.length > 0 && RQ.every(function (n) { return sRead(h, d, n); }); }
     var x = hLog(d, h.id); return !!x && (h.kind === 'quran' || h.type === 'count' ? x.v >= h.target : x.v > 0);
   }
   function hStreak(h) { var d = hDay(), n = 0; if (!hDone(h, d)) d = addDays(d, -1); for (var i = 0; i < 400; i++) { if (!hOn(h, d)) { d = addDays(d, -1); continue; } if (!hDone(h, d)) break; n++; d = addDays(d, -1); } return n; }
@@ -5363,10 +5376,11 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     html += G.map(function (h) {
       var s = hStreak(h), st = s >= 2 ? ' · streak ' + s : '';
       if (h.kind === 'surah') {
-        var SS = h.surahs || [], sd = SS.filter(function (n) { var x = hLog(d, h.id + ':' + n); return x && x.v > 0; }).length;
-        return '<div class="hbp hbs"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + sd + '/' + SS.length + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbsl">' + SS.map(function (n) {
+        var RQ = sReqList(h, d), SS = RQ.concat((h.surahs || []).filter(function (n) { return RQ.indexOf(n) < 0; })), sd = RQ.filter(function (n) { return sRead(h, d, n); }).length;
+        return '<div class="hbp hbs"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbsl">' + SS.map(function (n) {
           var x = hLog(d, h.id + ':' + n), on = x && x.v > 0;
-          return '<button type="button" class="hss' + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '"><i>' + (on ? ic('check') : '') + '</i><span>' + esc(surN(n)) + '<small>' + T('Surah ', 'Surah ') + n + '</small></span></button>';
+          var rq = RQ.indexOf(n) >= 0, r = sRule(h, n);
+          return '<button type="button" class="hss' + (on ? ' on' : '') + (rq ? '' : ' opt') + '" data-su="' + h.id + ':' + n + '"><i>' + (on ? ic('check') : '') + '</i><span>' + esc(surN(n)) + '<small>' + (rq ? (r === 'd' ? T('wajib setiap hari', 'required every day') : T('wajib hari ini', 'required today')) : (r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r) + T(' · pilihan hari ni', ' · optional today'))) + '</small></span></button>';
         }).join('') + '</div></div>';
       }
       if (h.kind === 'prayer') {
@@ -5416,7 +5430,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     [['Tidur sebelum 23:00', 'Bed before 23:00'], { n: 'Tidur sebelum 23:00', kind: 'good', type: 'bool', ic: 'bed' }],
     [['Solat 5 waktu', 'Five daily prayers'], { n: 'Solat 5 waktu', kind: 'prayer', ic: 'sun' }],
     [['Baca Al-Quran', 'Read the Quran'], { n: 'Baca Al-Quran', kind: 'quran', type: 'count', target: 4, ic: 'rec' }],
-    [['Surah pilihan', 'Chosen surahs'], { n: 'Surah pilihan', kind: 'surah', surahs: [67], ic: 'moon', pick: true }],
+    [['Surah pilihan', 'Chosen surahs'], { n: 'Surah pilihan', kind: 'surah', surahs: [67, 18], sreq: { 67: 'd', 18: '5' }, ic: 'moon', pick: true }],
     [['Tinggal: vape/rokok', 'Quit: vape/smoking'], { n: 'Vape / rokok', kind: 'bad', ic: 'flame' }],
     [['Tinggal: minuman manis', 'Quit: sugary drinks'], { n: 'Minuman manis', kind: 'bad', ic: 'coffee' }]];
   function tplChips(have) { var H = (HAB && HAB.habits || []).map(function (h) { return h.n.toLowerCase(); }); return '<div class="hbtpl">' + HAB_TPL.map(function (t, i) { return H.indexOf(t[1].n.toLowerCase()) >= 0 ? '' : '<button type="button" data-tpl="' + i + '" class="' + (t[1].kind === 'bad' ? 'bad' : '') + '">' + hT(t[0][0], t[0][1]) + '</button>'; }).join('') + '</div>'; }
@@ -5436,22 +5450,31 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       '<div class="grp">' + T('Ikon', 'Icon') + '</div><div class="hsr hsic">' + HAB_IC.map(function (n) { return '<button type="button" class="hsc' + (e.ic === n ? ' on' : '') + '" data-i="' + n + '" aria-label="' + n + '">' + ic(n) + '</button>'; }).join('') + '</div>' +
       '<div class="hsg" data-for="good"><div class="grp">' + T('Jenis', 'Type') + '</div><div class="hsr">' + chip('t', 'bool', e.type, T('Ya / Tidak', 'Yes / No')) + chip('t', 'count', e.type, T('Kiraan', 'Count')) + '</div></div>' +
       '<div class="hsg" data-for="count quran"><div class="grp">' + T('Sasaran sehari', 'Daily goal') + '</div><input id="hsTg" class="hsin" inputmode="numeric" value="' + (e.target || 1) + '"></div>' +
-      '<div class="hsg" data-for="surah"><div class="grp">' + T('Surah dipilih', 'Chosen surahs') + '</div><div class="hsr" id="hsSel"></div>' +
+      '<div class="hsg" data-for="surah"><div class="grp">' + T('Surah & bila wajib', 'Surahs & when required') + '</div><div id="hsSel"></div>' +
       '<div class="grp">' + T('Pilihan popular', 'Popular') + '</div><div class="hsr" id="hsPop"></div>' +
       '<select id="hsAll" class="hsin"><option value="">' + T('+ Pilih surah lain (1–114)…', '+ Pick another surah (1–114)…') + '</option>' + SURAH.map(function (n, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('') + '</select>' +
-      '<p class="hbhint">' + T('Tip: Al-Kahf biasanya hari Jumaat — pilih Jum di Jadual, atau buat tabiat surah berasingan.', 'Tip: Al-Kahf is usually read on Friday — pick Fri in Schedule, or make a separate surah habit.') + '</p></div>' +
-      '<div class="hsg" data-for="good prayer quran surah"><div class="grp">' + T('Jadual', 'Schedule') + '</div><div class="hsr hsd">' + chip('s', 'daily', days.length ? 'x' : 'daily', T('Setiap hari', 'Every day')) + DN.map(function (n, i) { return '<button type="button" class="hsc dd' + (days.indexOf(String(i)) >= 0 ? ' on' : '') + '" data-d="' + i + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      '<p class="hbhint">' + T('Setiap surah boleh wajib setiap hari, wajib hari tertentu (cth. Al-Kahf hari Jumaat), atau pilihan. Tabiat siap bila semua surah wajib hari tu dibaca.', 'Each surah can be required every day, on set days (e.g. Al-Kahf on Friday), or optional. The habit is done when every surah required that day is read.') + '</p></div>' +
+      '<div class="hsg" data-for="good prayer quran"><div class="grp">' + T('Jadual', 'Schedule') + '</div><div class="hsr hsd">' + chip('s', 'daily', days.length ? 'x' : 'daily', T('Setiap hari', 'Every day')) + DN.map(function (n, i) { return '<button type="button" class="hsc dd' + (days.indexOf(String(i)) >= 0 ? ' on' : '') + '" data-d="' + i + '">' + n + '</button>'; }).join('') + '</div></div>' +
       '<div class="hsg" data-for="bad"><div class="grp">' + T('Clean sejak', 'Clean since') + '</div><input id="hsF" class="hsin" type="date" value="' + (e.from || (REC_TODAY || todayKey())) + '">' +
       '<div class="grp">' + T('RM sehari dijimat (pilihan)', 'RM saved per day (optional)') + '</div><input id="hsRm" class="hsin" inputmode="decimal" value="' + (e.rm || '') + '"></div>' +
       '<button type="button" class="hssave">' + T('Simpan tabiat', 'Save habit') + '</button>' + (h ? '<button type="button" class="hsdel">' + T('Padam tabiat', 'Delete habit') + '</button>' : '') + '</div>';
-    var B = $('dBody'), st = { k: e.kind, t: e.type || 'bool', i: e.ic || 'check', days: days.slice(), su: (e.surahs || []).slice() };
+    var B = $('dBody'), st = { k: e.kind, t: e.type || 'bool', i: e.ic || 'check', days: days.slice(), su: (e.surahs || []).slice(), sr: Object.assign({}, e.sreq || {}) };
     function paintSu() {
-      $('hsSel').innerHTML = st.su.length ? st.su.map(function (n) { return '<button type="button" class="hsc on" data-rm="' + n + '">' + esc(surN(n)) + ' ×</button>'; }).join('') : '<p class="hbhint">' + T('Belum pilih surah.', 'No surah picked yet.') + '</p>';
+      var DN1 = en ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['A', 'I', 'S', 'R', 'K', 'J', 'S'];
+      $('hsSel').innerHTML = st.su.length ? st.su.map(function (n) {
+        var r = st.sr[n] || 'd', mode = r === 'd' || r === '-' ? r : 'x';
+        return '<div class="hsu"><div class="hsu1"><b>' + esc(surN(n)) + '</b><button type="button" class="hsux" data-rm="' + n + '" aria-label="' + T('Buang', 'Remove') + '">×</button></div>' +
+          '<div class="hsr">' + [['d', T('Setiap hari', 'Every day')], ['x', T('Hari tertentu', 'Set days')], ['-', T('Pilihan', 'Optional')]].map(function (m) {
+            return '<button type="button" class="hsc' + (mode === m[0] ? ' on' : '') + '" data-sm="' + n + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+          (mode === 'x' ? '<div class="hsr hsdd">' + DN1.map(function (dn, i) { return '<button type="button" class="hsc dd' + (r.indexOf(String(i)) >= 0 ? ' on' : '') + '" data-sd="' + n + '" data-v="' + i + '">' + dn + '</button>'; }).join('') + '</div>' : '') + '</div>';
+      }).join('') : '<p class="hbhint">' + T('Belum pilih surah.', 'No surah picked yet.') + '</p>';
+      [].forEach.call(B.querySelectorAll('[data-sm]'), function (b) { b.onclick = function () { var n = +b.dataset.sm, v = b.dataset.v; st.sr[n] = v === 'x' ? (n === 18 ? '5' : String(new Date().getDay())) : v; paintSu(); }; });
+      [].forEach.call(B.querySelectorAll('[data-sd]'), function (b) { b.onclick = function () { var n = +b.dataset.sd, r = st.sr[n] || '', c = b.dataset.v; r = r.indexOf(c) >= 0 ? r.replace(c, '') : r + c; st.sr[n] = r ? r.split('').sort().join('') : '-'; paintSu(); }; });
       $('hsPop').innerHTML = SUR_POP.filter(function (n) { return st.su.indexOf(n) < 0; }).map(function (n) { return '<button type="button" class="hsc" data-ad="' + n + '">+ ' + esc(surN(n)) + '</button>'; }).join('');
       [].forEach.call(B.querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { st.su = st.su.filter(function (n) { return n !== +b.dataset.rm; }); paintSu(); }; });
       [].forEach.call(B.querySelectorAll('[data-ad]'), function (b) { b.onclick = function () { addSu(+b.dataset.ad); }; });
     }
-    function addSu(n) { if (n && st.su.indexOf(n) < 0) { if (st.su.length >= 10) { show('bad', T('Maksimum 10 surah', 'Up to 10 surahs')); return; } st.su.push(n); } paintSu(); }
+    function addSu(n) { if (n && st.su.indexOf(n) < 0) { if (st.su.length >= 10) { show('bad', T('Maksimum 10 surah', 'Up to 10 surahs')); return; } st.su.push(n); if (!st.sr[n]) st.sr[n] = n === 18 ? '5' : 'd'; } paintSu(); }
     $('hsAll').onchange = function () { addSu(+this.value); this.value = ''; };
     paintSu();
     function vis() { [].forEach.call(B.querySelectorAll('.hsg'), function (g) { var f = g.dataset.for.split(' '); g.hidden = !(f.indexOf(st.k) >= 0 || (st.k === 'good' && st.t === 'count' && f.indexOf('count') >= 0)); }); }
@@ -5463,7 +5486,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     B.querySelector('.hssave').onclick = function () {
       var n = $('hsN').value.trim(); if (!n) { $('hsN').focus(); sfx('bad'); return; }
       var o = { id: h ? h.id : '', n: n, kind: st.k, type: st.k === 'good' ? st.t : (st.k === 'quran' ? 'count' : 'bool'), target: +$('hsTg').value || 1, ic: st.i,
-        sched: st.days.length ? 'days:' + st.days.sort().join(',') : 'daily', from: $('hsF').value, rm: +$('hsRm').value || 0, order: h ? h.order : undefined, surahs: st.su };
+        sched: st.days.length ? 'days:' + st.days.sort().join(',') : 'daily', from: $('hsF').value, rm: +$('hsRm').value || 0, order: h ? h.order : undefined, surahs: st.su.map(function (n) { return n + '@' + (st.sr[n] || 'd'); }) };
       if (st.k === 'surah' && !st.su.length) { show('bad', T('Pilih sekurang-kurangnya satu surah', 'Pick at least one surah')); sfx('bad'); return; }
       saveHabit(o, closeDetail);
     };
@@ -5474,7 +5497,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   // ---------------- Habits dashboard (Dashboard → Habits): consistency, perfect days, per-habit, Solat, Al-Quran ----------------
   function hFrac(h, d) {   // 0..1 how much of habit h was done on day d (partial credit for prayers, surahs, counts)
     if (h.kind === 'prayer') return PRAY.filter(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.n !== 'clear' && x.v > 0; }).length / 5;
-    if (h.kind === 'surah') { var S2 = h.surahs || []; return S2.length ? S2.filter(function (n) { var x = hLog(d, h.id + ':' + n); return x && x.v > 0; }).length / S2.length : 0; }
+    if (h.kind === 'surah') { var S2 = sReqList(h, d); return S2.length ? S2.filter(function (n) { return sRead(h, d, n); }).length / S2.length : 0; }
     var x = hLog(d, h.id); if (!x) return 0;
     return h.kind === 'quran' || h.type === 'count' ? Math.min(1, x.v / (h.target || 1)) : (x.v > 0 ? 1 : 0);
   }
