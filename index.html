@@ -640,6 +640,7 @@
   </div>
 
   <div id="cardView">
+  <div id="missBar" hidden role="status"></div>
   <div class="seg htabs" id="hTabs"><button type="button" data-t="w" class="on">Workout</button><button type="button" data-t="s">Sleep</button><button type="button" data-t="k">Walk</button></div>
   <div class="card" id="wkCard">
     <div class="editbar" id="editBar"><span id="editText">Mengedit</span><button type="button" class="theme" id="editCancel">Batal</button></div>
@@ -1893,6 +1894,21 @@ body.dark .save, body.dark .chip.on, body.dark .rsel .rcur, body.dark .mm2 .yb.o
 body.dark .tp .tpnew button, body.dark .tped-f .tpact .set, body.dark #restPop .chip.on, body.dark .rkp .tpc.on,
 body.dark #sw.sw.has .swfill { color:#121211 !important; }
 
+/* "Data tak lengkap" notice: soft red, readable in light and dark */
+#missBar { display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:10px 10px 10px 12px; border-radius:16px;
+  background:color-mix(in srgb, #dc2626 9%, var(--paper)); border:1px solid color-mix(in srgb, #dc2626 30%, var(--line)); color:var(--ink); }
+#missBar[hidden] { display:none; }
+#missBar .mbi { flex:none; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#dc2626; background:color-mix(in srgb, #dc2626 14%, var(--paper)); }
+#missBar .mbi .ico { width:18px; height:18px; }
+#missBar .mbt { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; } #missBar .mbt b { font-size:14px; font-weight:600; }
+#missBar .mbt small { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#missBar .mbf { all:unset; cursor:pointer; flex:none; padding:8px 16px; border-radius:999px; background:#dc2626; color:#fff; font-size:14px; font-weight:600; }
+#missBar .mbx { all:unset; cursor:pointer; flex:none; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+#missBar .mbx .ico { width:16px; height:16px; }
+body.dark #missBar { background:color-mix(in srgb, #f87171 14%, var(--paper)); border-color:color-mix(in srgb, #f87171 35%, var(--line)); }
+body.dark #missBar .mbi { color:#fca5a5; background:color-mix(in srgb, #f87171 20%, var(--paper)); }
+body.dark #missBar .mbf { background:#f87171; color:#1b0505; }
+
 /* entered values use the pen colour from the palette, not a stray royal blue */
 input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
 </style>
@@ -2702,6 +2718,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     Object.keys(CARD).forEach(function (k) { $(CARD[k]).style.display = HTAB === k ? '' : 'none'; });
     if (anim && prev !== HTAB) slideIn($(CARD[HTAB]), ORD.indexOf(HTAB) > ORD.indexOf(prev));
     if (DTAB !== HTAB) { DTAB = HTAB; try { paintDTab(false); } catch (e) {} }   // Home and Dashboard share one Workout/Sleep choice
+    try { paintMiss(); } catch (e) {}
   }
   [].forEach.call($('hTabs').children, function (b) { b.onclick = function () { setHTab(b.dataset.t, true); }; });
   setHTab(HTAB);
@@ -3578,6 +3595,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-12-11', ['Notis "Data tak lengkap" di Home: kalau ada hari dalam 7 hari lepas yang belum diisi untuk tab yang dibuka (Workout/rehat, Tidur atau langkah harian), notis merah lembut keluar dengan tarikhnya. Tekan Isi untuk terus isi tarikh tu, atau × untuk sembunyi sampai esok.', 'A "Missing data" notice on Home: if any of the last 7 days has nothing logged for the open tab (workout/rest, sleep or daily steps), a soft red notice shows the dates. Tap Fill to jump to that date, or × to hide it until tomorrow.'], 'g-rec'],
     ['2026-11-29', ['Lebih senang dibaca: teks kelabu kini lebih gelap (kontras ikut garis panduan Apple) dan tulisan kecil sekurang-kurangnya 11pt.', 'Easier to read: grey text is darker (contrast follows Apple guidelines) and small text is at least 11pt.'], 'g-set'],
     ['2026-11-29', ['Personal Best: tekan mana-mana rekod untuk buka butirannya di situ (dropdown), tekan lagi untuk tutup.', 'Personal Best: tap any record to open its details in place (dropdown), tap again to close.'], 'g-pb'],
     ['2026-11-29', ['Petua hari ini di Knowledge Centre kini dropdown macam artikel lain: tekan untuk buka penerangan di situ, tekan lagi untuk tutup.', 'The tip of the day in the Knowledge Centre is now a dropdown like the other articles: tap to open the explanation in place, tap again to close.'], 'g-kc'],
@@ -3712,6 +3730,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Apa yang baru</b>: 3 kemas kini terkini. Leret ke kiri atau kanan (atau tekan ×) untuk buang, macam notifikasi. Ikon <b>tong sampah</b> buang semuanya.', '<b>What’s new</b>: the 3 latest updates. Swipe left or right (or tap ×) to remove one, like a notification. The <b>bin</b> icon clears them all.'),
       T('Ikon <b>senarai</b> tunjuk senarai penuh termasuk yang dah dibuang (warna pudar). Buka yang pudar untuk bawa balik ke halaman utama.', 'The <b>list</b> icon shows the full list, including removed ones (faded). Open a faded one to bring it back to the home page.')]), null, 'knowledge centre bantuan help berita news baru what new buang remove leret swipe');
     add('g-rec', 'guide', T('Records & Dashboard', 'Records & Dashboard'), ul([
+      T('<b>Data tak lengkap</b> (Home): notis merah lembut bila ada hari dalam 7 hari lepas (bukan hari ini) yang belum diisi untuk tab yang dibuka — Workout/rehat, Tidur atau langkah harian. Hanya dikira dari hari pertama kau guna fungsi tu. <b>Isi</b> terus letak tarikh tu dalam kad; <b>×</b> sembunyi sampai esok.', '<b>Missing data</b> (Home): a soft red notice when any of the last 7 days (not today) has nothing logged for the open tab — workout/rest, sleep or daily steps. It only counts from the first day you used that feature. <b>Fill</b> puts that date in the card; <b>×</b> hides it until tomorrow.'),
       T('Bar bawah: tekan, atau seret jari sepanjang bar dan lepaskan di tab yang dikehendaki.', 'Bottom bar: tap, or slide your finger along it and let go on the tab you want.'),
       T('<b>Rekod</b> (tab kiri di bar bawah; Utama di tengah dan app sentiasa dibuka di situ): pilih tempoh, lihat petak ringkasan dan cadangan. Tekan mana-mana petak atau cadangan untuk penerangan penuh.', '<b>Records</b> (left tab in the bottom bar; Home is in the middle and the app always opens there): pick a period, see the summary tiles and tips. Tap any tile or tip for the full explanation.'),
       T('<b>Dashboard</b>: carta, heatmap dan statistik untuk Workout, Sleep dan Walk. Setiap carta tertutup — tekan tajuknya untuk buka. Gerakkan jari atas carta untuk lihat nilai setiap hari.', '<b>Dashboard</b>: charts, heatmaps and stats for Workout, Sleep and Walk. Each chart is folded — tap its title to open it. Slide your finger over a chart to see each day.'),
@@ -5098,6 +5117,36 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     if (!txt) return null;
     var m = /(\d+)\s*[jh]\s*(\d+)?/.exec(String(txt)); return m ? (+m[1]) + (+(m[2] || 0)) / 60 : null;
   }
+  // "Data tak lengkap" notice — only for the Home tab that is open, last 7 days (not today), and only from the first day that kind of data was logged
+  function missDays(tab) {
+    var t = REC_TODAY || todayKey(), have = {}, first = null, out = [];
+    if (tab === 'w') { if (!REC) return null; REC.forEach(function (x) { if (x.activity === 'Workout' || x.activity === 'Rest Day') { have[x.date] = 1; if (!first || x.date < first) first = x.date; } }); }
+    else if (tab === 's') { if (SLEEP_ALL === null) return null; SLEEP_ALL.forEach(function (x) { have[x.d] = 1; if (!first || x.d < first) first = x.d; }); }
+    else if (tab === 'k') { if (WALK_ALL === null) return null; WALK_ALL.forEach(function (x) { if (+x.day > 0) { have[x.d] = 1; if (!first || x.d < first) first = x.d; } }); }
+    else return null;
+    if (!first) return [];
+    for (var i = 7; i >= 1; i--) { var k = addDays(t, -i); if (k >= first && !have[k]) out.push(k); }
+    return out;
+  }
+  function paintMiss() {
+    var el = $('missBar'); if (!el) return;
+    var tab = HTAB, L = missDays(tab), t = REC_TODAY || todayKey(), gone = {};
+    try { gone = JSON.parse(localStorage.getItem('dw-missx') || '{}') || {}; } catch (e) {}
+    if (!L || !L.length || gone[tab] === t || curView() !== 'home') { el.hidden = true; return; }
+    var en = S.lang === 'en', M = en ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+    var lab = function (k) { return +k.slice(8) + ' ' + M[+k.slice(5, 7) - 1]; };
+    var dates = L.slice(0, 3).map(lab).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : '');
+    var what = { w: en ? 'workout / rest' : 'workout / rehat', s: en ? 'sleep' : 'tidur', k: en ? 'daily steps' : 'langkah harian' }[tab];
+    el.innerHTML = '<span class="mbi">' + ic('pen') + '</span><span class="mbt"><b>' + (en ? 'Missing data: ' + L.length + (L.length === 1 ? ' day' : ' days') : 'Data tak lengkap: ' + L.length + ' hari') + '</b><small>' + dates + ' · ' + what + '</small></span>' +
+      '<button type="button" class="mbf">' + (en ? 'Fill' : 'Isi') + '</button><button type="button" class="mbx" aria-label="' + (en ? 'Hide until tomorrow' : 'Sembunyi sampai esok') + '">' + ic('x') + '</button>';
+    el.querySelector('.mbx').onclick = function () { gone[tab] = t; try { localStorage.setItem('dw-missx', JSON.stringify(gone)); } catch (e) {} el.hidden = true; };
+    el.querySelector('.mbf').onclick = function () {
+      var id = { w: 'date', s: 'sleepDate', k: 'walkDate' }[tab], inp = $(id); if (!inp) return;
+      inp.value = isoToDmy(L[0]); ['input', 'change', 'blur'].forEach(function (ev) { inp.dispatchEvent(new Event(ev, { bubbles: true })); });
+      var card = $({ w: 'wkCard', s: 'sleepCard', k: 'walkCard' }[tab]); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    el.hidden = false;
+  }
   function paintWeekReport() {
     var el = $('wkReport'); if (!el) return;
     var t = REC_TODAY || todayKey(), d = new Date(t + 'T00:00:00').getDay(), en = S.lang === 'en', T = function (bm, e) { return en ? e : bm; };
@@ -5125,7 +5174,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     el.hidden = false;
   }
   function paintHeaderExtras() {
-    try { setTimeout(paintWeekReport, 0); } catch (e) {}
+    try { setTimeout(paintWeekReport, 0); setTimeout(paintMiss, 0); } catch (e) {}
     var c = $('streakChip'); if (!c) return;
     c.innerHTML = ic('flame') + '<b>' + (STREAK === null ? '–' : STREAK) + '</b>';
     c.title = (S.lang === 'en' ? 'Workout streak: ' : 'Streak workout: ') + (STREAK || 0) + (S.lang === 'en' ? ' day(s)' : ' hari');
@@ -5574,7 +5623,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   // ---------------- Sleep insight (short tip that follows your sleep data) ----------------
   var SLEEP_ALL = null, WALK_ALL = null;
   function loadSleepAll() {
-    RUN().withSuccessHandler(function (d) { SLEEP_ALL = (d && d.sleep) || []; WALK_ALL = (d && d.walk) || []; EXH = (d && d.ex) || []; setSess(d && d.days); try { if (curView() === 'rec') renderRecent(); } catch (e) {} renderSleepTip(sleepMins()); paintHeaderExtras(); try { paintPBBtn(); } catch (e) {} updateHints(); if (REC && REC.length) renderRecent(); })
+    RUN().withSuccessHandler(function (d) { SLEEP_ALL = (d && d.sleep) || []; WALK_ALL = (d && d.walk) || []; EXH = (d && d.ex) || []; setSess(d && d.days); try { paintMiss(); } catch (e) {} try { if (curView() === 'rec') renderRecent(); } catch (e) {} renderSleepTip(sleepMins()); paintHeaderExtras(); try { paintPBBtn(); } catch (e) {} updateHints(); if (REC && REC.length) renderRecent(); })
       .withFailureHandler(function () {}).appGetDashboard();
   }
   function hm(min) { min = Math.round(min); return Math.floor(min / 60) + (S.lang === 'en' ? 'h ' : 'j ') + (min % 60) + 'm'; }
