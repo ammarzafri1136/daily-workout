@@ -624,6 +624,7 @@
       <div id="habitDash" style="display:none">
         <div id="hdKpi"></div>
         <div class="ch"><h4><span class="hic" data-ic="chart"></span>Daily progress</h4><div id="cHabTrend"></div></div>
+        <div class="ch"><h4><span class="hic" data-ic="trophy"></span>Clean challenge</h4><div id="cHabCh"></div></div>
         <div class="ch"><h4><span class="hic" data-ic="sun"></span>Solat 5 waktu</h4><div id="cHabPray"></div></div>
         <div class="ch"><h4><span class="hic" data-ic="rec"></span>Al-Quran</h4><div id="cHabQuran"></div></div>
         <div class="ch"><h4><span class="hic" data-ic="cal"></span>Habit history</h4><div id="cHabHeat"></div></div>
@@ -1940,6 +1941,14 @@ body.dark #missBar .mbf { background:#f87171; color:#1b0505; }
 body.dark #weekStrip button.hbd::before { background:#8fc7b0; }
 #weekStrip button.hbd.kw::before { margin-left:-8px; } #weekStrip button.hbd.kw::after { margin-left:2px; }
 /* Habits dashboard */
+#habitDash .chb { padding:12px; border-radius:14px; background:var(--tile); border:1px solid var(--line); margin-bottom:8px; }
+#habitDash .chh { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px; }
+#habitDash .chh > b { font-size:14px; font-weight:600; } #habitDash .chh span { font-size:12px; color:var(--muted); white-space:nowrap; } #habitDash .chh span b { font-size:18px; color:var(--ink); font-weight:700; }
+#habitDash .chb rect.e { fill:color-mix(in srgb, var(--ink) 9%, transparent); }
+#habitDash .chb rect.n { fill:none; stroke:var(--accent); stroke-width:1.6; } body.dark #habitDash .chb rect.n { stroke:#8fc7b0; }
+#habitDash .chp { margin:10px 2px 0; font-size:12px; color:var(--muted); text-align:center; }
+#habitDash .chd { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px; }
+#habitDash .chd span { font-size:11.5px; padding:4px 9px; border-radius:999px; background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--ink); }
 #habitDash .hdk { display:flex; align-items:center; gap:14px; padding:14px; margin:0 0 10px; border-radius:20px; background:var(--paper); border:1px solid var(--line); }
 #habitDash .hdk-r { position:relative; flex:none; width:84px; height:84px; }
 #habitDash .hdk-r svg { width:84px; height:84px; display:block; }
@@ -3740,6 +3749,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-12-11', ['Baharu: Cabaran clean untuk tabiat buruk — nombor 30/90/180/365 yang terisi kotak demi kotak setiap hari clean, naik tahap sendiri di Dashboard → Tabiat.', 'New: a Clean challenge for bad habits — a 30/90/180/365 number that fills box by box each clean day and levels up by itself in Dashboard → Habits.'], 'g-habit'],
     ['2026-12-11', ['Surah pilihan: setiap surah kini boleh wajib setiap hari, wajib hari tertentu (cth. Al-Kahf hari Jumaat) atau pilihan — semua dalam satu tabiat.', 'Chosen surahs: each surah can now be required every day, on set days (e.g. Al-Kahf on Friday) or optional — all in one habit.'], 'g-habit'],
     ['2026-12-11', ['Dashboard → Tabiat dikemas: panel ringkasan baharu, graf kemajuan harian, bar status solat dan graf muka surat Al-Quran. Solat dan Al-Quran kini di atas.', 'Dashboard → Habits refreshed: a new summary panel, a daily progress chart, a prayer status bar and an Al-Quran pages chart. Solat and Al-Quran now sit near the top.'], 'g-habit'],
     ['2026-12-11', ['Baharu: templat Surah pilihan dalam Tabiat — pilih surah sendiri (Al-Kahf, Yasin, Al-Mulk… atau mana-mana 1–114). Bulatan solat lebih jelas dalam mod gelap.', 'New: a Chosen surahs template in Habits — pick your own surahs (Al-Kahf, Yasin, Al-Mulk… or any of 1–114). Prayer circles are clearer in dark mode.'], 'g-habit'],
@@ -3883,6 +3893,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('Tab <b>Tabiat</b> di Home (sebelah Jalan). Tekan <b>+</b> untuk tambah, atau pilih templat cepat. Tekan nama tabiat untuk ubah atau padam (salinan masuk ke DELETED (BACKUP)).', 'The <b>Habits</b> tab on Home (next to Walk). Tap <b>+</b> to add one, or pick a quick template. Tap a habit’s name to edit or delete it (a copy goes to DELETED (BACKUP)).'),
       T('<b>Tabiat baik</b>: Ya/Tidak (tekan bulatan) atau Kiraan (− / + sampai capai sasaran). Jadual setiap hari atau hari tertentu. Cincin di atas tunjuk berapa yang siap; semua siap + tiada tergelincir = <b>hari sempurna</b>.', '<b>Good habits</b>: Yes/No (tap the circle) or Count (− / + up to the goal). Every day or chosen days. The ring shows how many are done; all done + no slips = a <b>perfect day</b>.'),
       T('<b>Tabiat buruk</b>: nombor besar = <b>hari clean</b> (naik sendiri setiap hari). Tekan <b>Tergelincir</b> dua kali (pengesahan) bila terbuat — kaunter mula semula; <b>Batal</b> kalau tersilap. Milestone 1, 3, 7, 14, 30, 60, 90, 180, 365 hari; pilihan RM dijimat sehari.', '<b>Bad habits</b>: the big number is your <b>clean days</b> (it counts up by itself). Tap <b>Slipped</b> twice (to confirm) if it happens — the counter restarts; <b>Undo</b> if it was a mistake. Milestones at 1, 3, 7, 14, 30, 60, 90, 180, 365 days; optional RM saved per day.'),
+      T('<b>Cabaran clean</b> (tabiat buruk): nombor sasaran (30 / 90 / 100 / 180 / 365) dilukis dengan satu kotak untuk setiap hari clean, dan kotak terisi ikut hari clean kau. Pilih sasaran dalam tetapan tabiat (lalai Auto: 30 → 90 → 180 → 365). Bila lepas, Dashboard → Tabiat naik sendiri ke tahap seterusnya; tergelincir = mula semula dari kotak pertama.', '<b>Clean challenge</b> (bad habits): the goal number (30 / 90 / 100 / 180 / 365) drawn with one box per clean day, filling up as you stay clean. Pick the goal in the habit’s settings (default Auto: 30 → 90 → 180 → 365). Pass it and Dashboard → Habits moves up to the next level by itself; a slip starts again from the first box.'),
       T('<b>Solat 5 waktu</b>: tekan setiap waktu untuk tanda; tekan lagi untuk tukar status: tunai → awal waktu → berjemaah → lewat → terlepas → kosong.', '<b>Five daily prayers</b>: tap each prayer to mark it; tap again to change: prayed → early → jamaah → late → missed → blank.'),
       T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Setiap surah ada peraturan sendiri: <b>wajib setiap hari</b>, <b>wajib hari tertentu</b> (cth. Al-Kahf hari Jumaat) atau <b>pilihan</b>. Tabiat siap bila semua surah wajib hari tu dibaca; surah pilihan (bulatan putus-putus) boleh ditanda tapi tak dikira.', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Each surah has its own rule: <b>required every day</b>, <b>required on set days</b> (e.g. Al-Kahf on Friday) or <b>optional</b>. The habit is done when every surah required that day is read; optional surahs (dashed circle) can be ticked but don’t count.'),
       T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
@@ -5455,10 +5466,14 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       '<select id="hsAll" class="hsin"><option value="">' + T('+ Pilih surah lain (1–114)…', '+ Pick another surah (1–114)…') + '</option>' + SURAH.map(function (n, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('') + '</select>' +
       '<p class="hbhint">' + T('Setiap surah boleh wajib setiap hari, wajib hari tertentu (cth. Al-Kahf hari Jumaat), atau pilihan. Tabiat siap bila semua surah wajib hari tu dibaca.', 'Each surah can be required every day, on set days (e.g. Al-Kahf on Friday), or optional. The habit is done when every surah required that day is read.') + '</p></div>' +
       '<div class="hsg" data-for="good prayer quran"><div class="grp">' + T('Jadual', 'Schedule') + '</div><div class="hsr hsd">' + chip('s', 'daily', days.length ? 'x' : 'daily', T('Setiap hari', 'Every day')) + DN.map(function (n, i) { return '<button type="button" class="hsc dd' + (days.indexOf(String(i)) >= 0 ? ' on' : '') + '" data-d="' + i + '">' + n + '</button>'; }).join('') + '</div></div>' +
-      '<div class="hsg" data-for="bad"><div class="grp">' + T('Clean sejak', 'Clean since') + '</div><input id="hsF" class="hsin" type="date" value="' + (e.from || (REC_TODAY || todayKey())) + '">' +
+      '<div class="hsg" data-for="bad"><div class="grp">' + T('Cabaran hari clean', 'Clean-day challenge') + '</div><div class="hsr">' + [[0, 'Auto']].concat(CH_OPT.map(function (x) { return [x, x + T(' hari', ' days')]; })).map(function (o) {
+        return '<button type="button" class="hsc' + ((+e.target > 1 ? +e.target : 0) === o[0] ? ' on' : '') + '" data-cg="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="hbhint">' + T('Auto mula 30 hari, kemudian 90 → 180 → 365. Bila lepas sasaran, paparan Dashboard naik sendiri ke tahap seterusnya.', 'Auto starts at 30 days, then 90 → 180 → 365. Once you pass the goal, the Dashboard moves up to the next level by itself.') + '</p>' +
+      '<div class="grp">' + T('Clean sejak', 'Clean since') + '</div><input id="hsF" class="hsin" type="date" value="' + (e.from || (REC_TODAY || todayKey())) + '">' +
       '<div class="grp">' + T('RM sehari dijimat (pilihan)', 'RM saved per day (optional)') + '</div><input id="hsRm" class="hsin" inputmode="decimal" value="' + (e.rm || '') + '"></div>' +
       '<button type="button" class="hssave">' + T('Simpan tabiat', 'Save habit') + '</button>' + (h ? '<button type="button" class="hsdel">' + T('Padam tabiat', 'Delete habit') + '</button>' : '') + '</div>';
-    var B = $('dBody'), st = { k: e.kind, t: e.type || 'bool', i: e.ic || 'check', days: days.slice(), su: (e.surahs || []).slice(), sr: Object.assign({}, e.sreq || {}) };
+    var B = $('dBody'), st = { k: e.kind, t: e.type || 'bool', i: e.ic || 'check', days: days.slice(), su: (e.surahs || []).slice(), sr: Object.assign({}, e.sreq || {}), cg: +e.target > 1 && e.kind === 'bad' ? +e.target : 0 };
+    [].forEach.call(B.querySelectorAll('[data-cg]'), function (b) { b.onclick = function () { st.cg = +b.dataset.cg; [].forEach.call(B.querySelectorAll('[data-cg]'), function (c) { c.classList.toggle('on', c === b); }); }; });
     function paintSu() {
       var DN1 = en ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['A', 'I', 'S', 'R', 'K', 'J', 'S'];
       $('hsSel').innerHTML = st.su.length ? st.su.map(function (n) {
@@ -5485,7 +5500,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     [].forEach.call(B.querySelectorAll('[data-tpl]'), function (b) { b.onclick = function () { saveHabit(HAB_TPL[+b.dataset.tpl][1], closeDetail); }; });
     B.querySelector('.hssave').onclick = function () {
       var n = $('hsN').value.trim(); if (!n) { $('hsN').focus(); sfx('bad'); return; }
-      var o = { id: h ? h.id : '', n: n, kind: st.k, type: st.k === 'good' ? st.t : (st.k === 'quran' ? 'count' : 'bool'), target: +$('hsTg').value || 1, ic: st.i,
+      var o = { id: h ? h.id : '', n: n, kind: st.k, type: st.k === 'good' ? st.t : (st.k === 'quran' ? 'count' : 'bool'), target: st.k === 'bad' ? (st.cg || 1) : (+$('hsTg').value || 1), ic: st.i,
         sched: st.days.length ? 'days:' + st.days.sort().join(',') : 'daily', from: $('hsF').value, rm: +$('hsRm').value || 0, order: h ? h.order : undefined, surahs: st.su.map(function (n) { return n + '@' + (st.sr[n] || 'd'); }) };
       if (st.k === 'surah' && !st.su.length) { show('bad', T('Pilih sekurang-kurangnya satu surah', 'Pick at least one surah')); sfx('bad'); return; }
       saveHabit(o, closeDetail);
@@ -5539,9 +5554,59 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     ['pointerup', 'pointercancel'].forEach(function (ev) { svg.addEventListener(ev, function () { on = false; }); });
     svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { tip.classList.remove('on'); guide.classList.remove('on'); cur = -1; } });
   }
+
+  // ---------------- Clean-day challenge (bad habits): the target number drawn with one box per day ----------------
+  // layouts found so the boxes add up exactly: [stroke, digit widths, height, k] (k = boxes cut from the middle of 3 / flag of 1)
+  var CH_LAY = { 30: [1, [3, 4], 7, 1], 90: [2, [5, 6], 10, 0], 100: [2, [6, 5, 5], 8, 2], 180: [2, [6, 7, 7], 14, 1], 365: [2, [13, 13, 14], 24, 1] };
+  var CH_OPT = [30, 90, 100, 180, 365], CH_AUTO = [30, 90, 180, 365];
+  var SEG7 = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' };
+  function digitCells(ch, w, h, t, k) {   // [[row, col]] in reading order
+    var out = [], m = (h - t) >> 1;
+    if (ch === '1') { var s0 = (w - t) >> 1;   // stem in the middle, small flag top-left, foot along the bottom
+      for (var r1 = 0; r1 < h; r1++) for (var c1 = 0; c1 < w; c1++) if ((c1 >= s0 && c1 < s0 + t) || (r1 < t && c1 >= s0 - k && c1 < s0) || r1 >= h - t) out.push([r1, c1]); return out; }
+    for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) {
+      var on = { a: r < t, g: r >= m && r < m + t && (ch !== '3' || c * t + (r - m) >= k), d: r >= h - t, f: c < t && r < m + t, e: c < t && r >= m, b: c >= w - t && r < m + t, c: c >= w - t && r >= m };
+      if (SEG7[ch].split('').some(function (sg) { return on[sg]; })) out.push([r, c]);
+    }
+    return out;
+  }
+  function chLevel(h, cur) {   // which challenge to show: the chosen start, then the next level once it is passed
+    var start = +h.target > 1 ? +h.target : 0, L = start ? CH_OPT.filter(function (x) { return x >= start; }) : CH_AUTO;
+    var lv = L.filter(function (x) { return cur < x; })[0] || 365;
+    return { goal: lv, done: L.filter(function (x) { return x <= cur; }) };
+  }
+  function chSvg(goal, cur) {
+    var L = CH_LAY[goal], t = L[0], ws = L[1], hh = L[2], k = L[3], txt = String(goal), P = 12, S = 10, x0 = 0, g = '', n = 0;
+    var dark = document.body.classList.contains('dark'), on = dark ? '#8fc7b0' : (cssV('--accent') || '#2f5d50');
+    txt.split('').forEach(function (ch, i) {
+      var w = ws[i];
+      digitCells(ch, w, hh, t, k).forEach(function (rc) {
+        n++; var f = n <= cur, td = n === cur + 1;
+        g += '<rect x="' + (x0 + rc[1]) * P + '" y="' + rc[0] * P + '" width="' + S + '" height="' + S + '" rx="2" class="' + (f ? 'f' : td ? 'n' : 'e') + '"' + (f ? ' fill="' + on + '"' : '') + '><title>' + hT('Hari ', 'Day ') + n + '</title></rect>';
+      });
+      x0 += w + Math.max(1, Math.round(hh / 7));
+    });
+    var W = (x0 - Math.max(1, Math.round(hh / 7))) * P - (P - S), H = hh * P - (P - S);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:' + Math.min(100, Math.round(W / 2.2)) * 3 + 'px;height:auto;display:block;margin:0 auto">' + g + '</svg>';
+  }
+  function renderChallenges() {
+    var el = $('cHabCh'); if (!el || !HAB) return;
+    var B = (HAB.habits || []).filter(function (h) { return h.active && h.kind === 'bad'; });
+    el.parentNode.style.display = B.length ? '' : 'none'; if (!B.length) return;
+    var T = hT;
+    el.innerHTML = B.map(function (h) {
+      var c = hClean(h), lv = chLevel(h, c.cur), left = lv.goal - c.cur;
+      return '<div class="chb"><div class="chh"><b>' + esc(h.n) + '</b><span><b>' + Math.min(c.cur, lv.goal) + '</b> / ' + lv.goal + T(' hari', ' days') + '</span></div>' +
+        chSvg(lv.goal, Math.min(c.cur, lv.goal)) +
+        '<p class="chp">' + (c.cur >= 365 ? T('Cabaran 365 hari tamat — luar biasa!', '365-day challenge complete — outstanding!') : T(left + ' hari lagi untuk tamatkan cabaran ' + lv.goal + ' hari', left + ' more days to finish the ' + lv.goal + '-day challenge')) +
+        (c.best > c.cur ? T(' · terbaik ' + c.best, ' · best ' + c.best) : '') + '</p>' +
+        (lv.done.length ? '<div class="chd">' + lv.done.map(function (x) { return '<span>✓ ' + x + T(' hari', ' days') + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('');
+  }
   function renderHabitDash() {
     if (!$('hdKpi')) return;
     var en = S.lang === 'en', T = function (b, e) { return en ? e : b; };
+    try { renderChallenges(); } catch (e) { console.error(e); }
     if (!HAB) { $('hdKpi').innerHTML = '<div class="empty">' + T('Memuatkan…', 'Loading…') + '</div>'; return; }
     var A = (HAB.habits || []).filter(function (h) { return h.active; }), first = hFirst(), rg = dRange(), today = REC_TODAY || todayKey();
     var els = ['hdKpi', 'cHabHeat', 'cHabList', 'cHabPray', 'cHabQuran', 'cHabTrend'];
@@ -6249,7 +6314,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     'Today': 'Hari ini', 'Yest.': 'Semalam', 'Yesterday': 'Semalam', 'Custom': 'Pilih', 'Range': 'Julat', 'This week': 'Minggu ini',
     'ACTUAL': 'SEBENAR', 'TARGET': 'SASARAN', 'AWAKE': 'TERJAGA', 'DATE': 'TARIKH', 'DURATION (MIN)': 'TEMPOH (MIN)', 'WAKE-UP DATE': 'TARIKH BANGUN',
     'WORKOUT': 'WORKOUT', 'Actual': 'Sebenar', 'Target': 'Sasaran', 'Dark': 'Gelap', 'Bright': 'Cerah', 'Dark mode': 'Mod gelap', 'Bright mode': 'Mod cerah',
-    'Walk': 'Jalan', 'Habits': 'Tabiat', 'Habit history': 'Sejarah tabiat', 'Daily progress': 'Kemajuan harian', 'Each habit': 'Setiap tabiat', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
+    'Walk': 'Jalan', 'Habits': 'Tabiat', 'Habit history': 'Sejarah tabiat', 'Daily progress': 'Kemajuan harian', 'Clean challenge': 'Cabaran clean', 'Each habit': 'Setiap tabiat', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
     'Settings': 'Tetapan', 'Edit': 'Ubah', 'Sleep': 'Tidur', 'Sleep Tracker': 'Rekod Tidur', 'Daily Workout': 'Workout Harian',
     'Rest Day': 'Hari Rehat', 'Workout vs Rest Day': 'Workout vs Hari Rehat', 'History workout': 'Sejarah workout', 'History tidur': 'Sejarah tidur',
     'Progress latihan': 'Kemajuan latihan', 'Home': 'Utama', 'Target default': 'Target asal', 'Streak workout': 'Streak workout',
