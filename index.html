@@ -1469,7 +1469,7 @@
   .rkp .tps.on > .tpw, .rkp .tpi.x .tpx { grid-template-rows:1fr; }
   .rkp .tpw > div, .rkp .tpx > div { overflow:hidden; min-height:0; }
   .rkp .tpw > div { padding:0 8px; } .rkp .tps.on .tpw > div { padding-bottom:8px; }
-  .rkp .tpf { display:flex; gap:6px; overflow-x:auto; padding:2px 4px 8px; scrollbar-width:none; } .rkp .tpf::-webkit-scrollbar { display:none; }
+  .rkp .tpf { display:flex; flex-wrap:wrap; gap:6px; padding:2px 4px 8px; } .rkp .tpf::-webkit-scrollbar { display:none; }
   .rkp .tpc { flex:none; border:0; border-radius:20px; padding:6px 11px !important; font-size:12px !important; font-weight:700 !important; line-height:1.2; background:var(--paper) !important; color:var(--muted) !important; cursor:pointer; margin:0 !important; min-height:0 !important; width:auto !important; }
   body.dark .rkp .tpc { background:rgba(255,255,255,.08) !important; }
   .rkp .tpc b { opacity:.75; } .rkp .tpc.on, body.dark .rkp .tpc.on { background:var(--accent) !important; color:#fff !important; } .rkp .tpc:disabled { opacity:.4; cursor:default; }
@@ -2047,13 +2047,16 @@ body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:1
 #habitCard .hps.miss i { border-style:dashed; color:var(--muted); }
 #habitCard .hps small { font-size:11px; color:var(--muted); }
 #habitCard .hbhint, .hbsh .hbhint { margin:8px 0 0; font-size:11px; color:var(--muted); }
-#habitCard .hbsl { display:flex; flex-direction:column; gap:4px; }
-#habitCard .hss { all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; padding:6px 4px; border-radius:10px; }
-#habitCard .hss i { flex:none; width:30px; height:30px; border-radius:50%; border:2px solid var(--hring); display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+#habitCard .hbsl { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; }
+#habitCard .hss { all:unset; cursor:pointer; display:flex; align-items:center; gap:8px; padding:4px 2px; border-radius:10px; min-width:0; }
+#habitCard .hss i { flex:none; width:28px; height:28px; border-radius:50%; border:2px solid var(--hring); display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
 #habitCard .hss i .ico { width:16px; height:16px; } #habitCard .hss.on i { background:var(--hb); border-color:var(--hb); color:var(--paper); }
-#habitCard .hss span { display:flex; flex-direction:column; font-size:14px; font-weight:500; } #habitCard .hss small { font-size:11px; color:var(--muted); }
+#habitCard .hss span { display:flex; flex-direction:column; font-size:13.5px; font-weight:500; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #habitCard .hss small { font-size:11px; color:var(--muted); }
 #habitCard .hss.on span { color:var(--muted); }
-#habitCard .hss.opt i { border-style:dashed !important; } #habitCard .hss.opt.on i { border-style:solid !important; }
+#habitCard .hbso { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+#habitCard .hbso > span { font-size:11px; color:var(--muted); margin-right:2px; }
+#habitCard .hsp { all:unset; cursor:pointer; padding:5px 10px !important; border-radius:999px !important; font-size:12px !important; font-weight:500 !important; border:1.5px dashed var(--hring) !important; background:var(--paper) !important; color:var(--ink) !important; }
+#habitCard .hsp.on { background:var(--hb) !important; border:1.5px solid var(--hb) !important; color:var(--paper) !important; }
 .hbsh .hsu { padding:10px 12px; margin-bottom:8px; border-radius:14px; background:var(--tile); border:1px solid var(--line); }
 .hbsh .hsu1 { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; } .hbsh .hsu1 b { font-size:15px; font-weight:600; }
 .hbsh .hsux { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted); }
@@ -3126,6 +3129,10 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   // ---------------- In-app dashboard ----------------
   var DASH = null;
   var MON = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+  // chart x-axis: every step-th label + the last one, but drop a label that would sit right against the last one;
+  // the first label starts at the left edge and the last ends at the right edge so neither is cut off
+  function axShow(i, n, step) { return i === n - 1 || (i % step === 0 && (n - 1 - i) >= step * .6); }
+  function axAnc(i, n) { return n > 1 && i === 0 ? 'start' : n > 1 && i === n - 1 ? 'end' : 'middle'; }
   function ddmm(k) { return fmtD(k, false); }   // compact date for ranges and chart axes (same style as everywhere: 26 Nov)
   function monLabel(ym) { var p = ym.split('-'); return MON[+p[1] - 1] + ' ' + p[0]; }
   function sundayOf(k) { var p = k.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.toISOString().slice(0, 10); }
@@ -3383,7 +3390,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
            '<text x="' + (L - 4) + '" y="' + (y(v) + 4) + '" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">' + Math.round(v) + '</text>';
     });
     var step = Math.max(1, Math.ceil(labels.length / 6));
-    labels.forEach(function (l, i) { if (i % step === 0 || i === labels.length - 1) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">' + esc(l) + '</text>'; });
+    labels.forEach(function (l, i) { if (axShow(i, labels.length, step)) g += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="10" text-anchor="' + axAnc(i, labels.length) + '" fill="currentColor" opacity=".6">' + esc(l) + '</text>'; });
     series.forEach(function (s) {
       var pts = []; s.vals.forEach(function (v, i) { if (v !== null) pts.push(x(i) + ',' + y(v)); });
       if (!s.dash && pts.length > 1) {
@@ -3558,7 +3565,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     [0, max / 2, max].forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" opacity=".12" stroke-dasharray="3 4"/><text x="' + (L - 4) + '" y="' + (y(v) + 4) + '" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">' + (v >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v)) + '</text>'; });
     keys.forEach(function (k2, i) { var x = byD[k2]; if (x) g += '<rect x="' + (L + i * bw + bw * .15).toFixed(1) + '" y="' + y(wTot(x)).toFixed(1) + '" width="' + Math.max(1.5, bw * .7).toFixed(1) + '" height="' + (H - B - y(wTot(x))).toFixed(1) + '" rx="' + Math.min(4, bw * .25).toFixed(1) + '" fill="' + walkTone(x) + '"/>'; });
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(goal) + '" y2="' + y(goal) + '" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 4"/><text x="' + (L + 3) + '" y="' + (y(goal) - 4) + '" font-size="9.5" text-anchor="start" fill="#d97706" font-weight="700">target ' + fmtN(goal) + '</text>';
-    var step = Math.max(1, Math.ceil(keys.length / 7)); keys.forEach(function (k2, i) { if (i % step === 0 || i === keys.length - 1) g += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - 6) + '" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".6">' + ddmm(k2) + '</text>'; });
+    var step = Math.max(1, Math.ceil(keys.length / 5)); keys.forEach(function (k2, i) { if (axShow(i, keys.length, step)) g += '<text x="' + (i === keys.length - 1 && keys.length > 1 ? W - R : L + i * bw + bw / 2) + '" y="' + (H - 6) + '" font-size="9.5" text-anchor="' + (i === keys.length - 1 && keys.length > 1 ? 'end' : 'middle') + '" fill="currentColor" opacity=".6">' + ddmm(k2) + '</text>'; });
     el.innerHTML = '<div class="schart lchart"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;color:var(--ink)">' + g + '</svg><div class="stt"></div></div>' +
       '<div class="lg"><span style="--c:' + toneOf(cssV('--walk'), 2) + '">' + (en ? 'Goal hit' : 'Capai target') + '</span><span style="--c:' + toneOf(cssV('--walk'), 1) + '">' + (en ? 'Below goal' : 'Bawah target') + '</span><span style="--c:#f59e0b">Target</span></div>';
     var wrap = el.querySelector('.lchart'), svg = wrap.querySelector('svg'), tip = wrap.querySelector('.stt'), NS = 'http://www.w3.org/2000/svg';
@@ -3968,7 +3975,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Tabiat buruk</b>: nombor besar = <b>hari clean</b> (naik sendiri setiap hari). Tekan <b>Tergelincir</b> dua kali (pengesahan) bila terbuat — kaunter mula semula; <b>Batal</b> kalau tersilap. Milestone 1, 3, 7, 14, 30, 60, 90, 180, 365 hari; pilihan RM dijimat sehari.', '<b>Bad habits</b>: the big number is your <b>clean days</b> (it counts up by itself). Tap <b>Slipped</b> twice (to confirm) if it happens — the counter restarts; <b>Undo</b> if it was a mistake. Milestones at 1, 3, 7, 14, 30, 60, 90, 180, 365 days; optional RM saved per day.'),
       T('<b>Cabaran clean</b> (tabiat buruk): nombor sasaran (30 / 90 / 100 / 180 / 365) dilukis dengan satu kotak untuk setiap hari clean, dan kotak terisi ikut hari clean kau. Pilih sasaran dalam tetapan tabiat (lalai Auto: 30 → 90 → 180 → 365). Bila lepas, Dashboard → Tabiat naik sendiri ke tahap seterusnya; tergelincir = mula semula dari kotak pertama.', '<b>Clean challenge</b> (bad habits): the goal number (30 / 90 / 100 / 180 / 365) drawn with one box per clean day, filling up as you stay clean. Pick the goal in the habit’s settings (default Auto: 30 → 90 → 180 → 365). Pass it and Dashboard → Habits moves up to the next level by itself; a slip starts again from the first box.'),
       T('<b>Solat 5 waktu</b>: tekan setiap waktu untuk tanda; tekan lagi untuk tukar status: tunai → awal waktu → berjemaah → lewat → terlepas → kosong. Waktu yang <b>terlepas</b> masuk senarai <b>Qada belum ditunai</b> dalam kad solat — tekan bila dah qada (tekan lagi untuk batal). Kalau Peringatan hidup, notifikasi pukul 8 malam bila masih ada qada.', '<b>Five daily prayers</b>: tap each prayer to mark it; tap again to change: prayed → early → jamaah → late → missed → blank. A <b>missed</b> prayer goes on the <b>Qada still owed</b> list in the prayer card — tap it once made up (tap again to undo). With Reminders on, you get a notification at 8 pm while qada is owed.'),
-      T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Setiap surah ada peraturan sendiri: <b>wajib setiap hari</b>, <b>wajib hari tertentu</b> (cth. Al-Kahf hari Jumaat) atau <b>pilihan</b>. Tabiat siap bila semua surah wajib hari tu dibaca; surah pilihan (bulatan putus-putus) boleh ditanda tapi tak dikira.', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Each surah has its own rule: <b>required every day</b>, <b>required on set days</b> (e.g. Al-Kahf on Friday) or <b>optional</b>. The habit is done when every surah required that day is read; optional surahs (dashed circle) can be ticked but don’t count.'),
+      T('<b>Surah pilihan</b>: pilih surah sendiri (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, atau mana-mana 1–114). Setiap surah ada peraturan sendiri: <b>wajib setiap hari</b>, <b>wajib hari tertentu</b> (cth. Al-Kahf hari Jumaat) atau <b>pilihan</b>. Tabiat siap bila semua surah wajib hari tu dibaca; surah pilihan (butang putus-putus di bawah) boleh ditanda tapi tak dikira.', '<b>Chosen surahs</b>: pick your own surahs (popular: Al-Kahf, Yasin, Al-Waqi\'ah, Al-Mulk, As-Sajdah, Ar-Rahman, or any of 1–114). Each surah has its own rule: <b>required every day</b>, <b>required on set days</b> (e.g. Al-Kahf on Friday) or <b>optional</b>. The habit is done when every surah required that day is read; optional surahs (dashed buttons underneath) can be ticked but don’t count.'),
       T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
       T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.'),
       T('<b>Dashboard → Tabiat</b>: graf kemajuan harian (% siap setiap hari, kira separa — cth. 2/5 waktu solat = 40% untuk tabiat tu; tekan bar untuk baca), % konsisten (tabiat baik yang siap ÷ yang dijadualkan), hari sempurna dan streak, kalendar sejarah (tekan hari untuk buka di Home), setiap tabiat, rumusan Solat (berjemaah / awal / tunai / lewat / terlepas) dan Al-Quran (jumlah m/s, kedudukan, anggaran khatam). Ikut tempoh penapis di atas.', '<b>Dashboard → Habits</b>: a daily progress chart (% done each day with partial credit — e.g. 2 of 5 prayers = 40% for that habit; tap a bar to read it), consistency % (good habits done ÷ scheduled), perfect days and streaks, a history calendar (tap a day to open it on Home), each habit, a prayer summary (jamaah / early / prayed / late / missed) and Al-Quran (total pages, position, finish estimate). Follows the period filter above.'),
@@ -5465,12 +5472,14 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     html += G.map(function (h) {
       var s = hStreak(h), st = s >= 2 ? ' · streak ' + s : '';
       if (h.kind === 'surah') {
-        var RQ = sReqList(h, d), SS = RQ.concat((h.surahs || []).filter(function (n) { return RQ.indexOf(n) < 0; })), sd = RQ.filter(function (n) { return sRead(h, d, n); }).length;
+        var RQ = sReqList(h, d), OPT = (h.surahs || []).filter(function (n) { return RQ.indexOf(n) < 0; }), SS = RQ, sd = RQ.filter(function (n) { return sRead(h, d, n); }).length;
         return '<div class="hbp hbs" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbsl">' + SS.map(function (n) {
           var x = hLog(d, h.id + ':' + n), on = x && x.v > 0;
-          var rq = RQ.indexOf(n) >= 0, r = sRule(h, n);
-          return '<button type="button" class="hss' + (on ? ' on' : '') + (rq ? '' : ' opt') + '" data-su="' + h.id + ':' + n + '"><i>' + (on ? ic('check') : '') + '</i><span>' + esc(surN(n)) + '<small>' + (rq ? (r === 'd' ? T('wajib setiap hari', 'required every day') : T('wajib hari ini', 'required today')) : (r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r) + T(' · pilihan hari ni', ' · optional today'))) + '</small></span></button>';
-        }).join('') + '</div></div>';
+          var r = sRule(h, n);
+          return '<button type="button" class="hss' + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '"><i>' + (on ? ic('check') : '') + '</i><span>' + esc(surN(n)) + '<small>' + (r === 'd' ? T('setiap hari', 'every day') : T('hari ini', 'today')) + '</small></span></button>';
+        }).join('') + '</div>' + (OPT.length ? '<div class="hbso"><span>' + T('Pilihan', 'Optional') + '</span>' + OPT.map(function (n) {
+          var on = sRead(h, d, n), r = sRule(h, n);
+          return '<button type="button" class="hsp' + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '" title="' + esc(r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r)) + '">' + (on ? '✓ ' : '') + esc(surN(n)) + '</button>'; }).join('') + '</div>' : '') + '</div>';
       }
       if (h.kind === 'prayer') {
         return '<div class="hbp" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'sun') + '<b>' + esc(h.n) + '</b><small>' + st.replace(' · ', '') + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbps">' + PRAY.map(function (p) {
@@ -5646,7 +5655,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var rw = Math.max(1.5, Math.min(bw * .64, 18));
     rows.forEach(function (r, i) { if (r.v > 0) g += '<rect x="' + (L + i * bw + (bw - rw) / 2).toFixed(1) + '" y="' + y(r.v).toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + (H - B - y(r.v)).toFixed(1) + '" rx="' + Math.min(3, bw * .3).toFixed(1) + '" fill="' + (r.hi ? full : part) + '"/>'; });
     if (o.goal && o.goal < max * 1.01 && o.unit !== '%') g += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(o.goal).toFixed(1) + '" y2="' + y(o.goal).toFixed(1) + '" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 4"/>';
-    var step = Math.max(1, Math.ceil(rows.length / 6)); rows.forEach(function (r, i) { if (i % step === 0 || i === rows.length - 1) g += '<text x="' + (L + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">' + ddmm(r.d) + '</text>'; });
+    var step = Math.max(1, Math.ceil(rows.length / 5)); rows.forEach(function (r, i) { if (axShow(i, rows.length, step)) g += '<text x="' + (i === rows.length - 1 && rows.length > 2 ? W - Rr : L + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 5) + '" font-size="9.5" text-anchor="' + (i === rows.length - 1 && rows.length > 2 ? 'end' : 'middle') + '" fill="currentColor" opacity=".55">' + ddmm(r.d) + '</text>'; });
     el.innerHTML = '<div class="schart lchart hbch"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;color:var(--ink)">' + g + '</svg><div class="stt"></div></div>';
     var wrap = el.firstChild, svg = wrap.querySelector('svg'), tip = wrap.querySelector('.stt'), NS = 'http://www.w3.org/2000/svg', on = false, cur = -1;
     var guide = document.createElementNS(NS, 'line'); guide.setAttribute('class', 'sguide'); guide.setAttribute('y1', Tp); guide.setAttribute('y2', H - B); svg.insertBefore(guide, svg.firstChild);

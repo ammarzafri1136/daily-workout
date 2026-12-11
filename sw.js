@@ -1,5 +1,5 @@
 // Offline shell: network first, fall back to the cached copy. Data calls (POST to Apps Script) are never cached.
-var CACHE = 'dw-a7e36075f3';
+var CACHE = 'dw-b8f54cc65a';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
