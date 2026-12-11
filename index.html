@@ -2053,10 +2053,17 @@ body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:1
 #habitCard .hss i .ico { width:16px; height:16px; } #habitCard .hss.on i { background:var(--hb); border-color:var(--hb); color:var(--paper); }
 #habitCard .hss span { display:flex; flex-direction:column; font-size:13.5px; font-weight:500; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #habitCard .hss small { font-size:11px; color:var(--muted); }
 #habitCard .hss.on span { color:var(--muted); }
-#habitCard .hbso { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
-#habitCard .hbso > span { font-size:11px; color:var(--muted); margin-right:2px; }
+#habitCard .hbso { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid var(--line); }
+#habitCard .hbso > div { display:flex; flex-wrap:wrap; gap:6px; } #habitCard .hbso > span { padding-top:7px; }
+#habitCard .hbso.req { margin-top:2px; padding-top:0; border-top:0; }
+#habitCard .hbso > span { font-size:11px; color:var(--muted); margin-right:2px; min-width:46px; }
 #habitCard .hsp { all:unset; cursor:pointer; padding:5px 10px !important; border-radius:999px !important; font-size:12px !important; font-weight:500 !important; border:1.5px dashed var(--hring) !important; background:var(--paper) !important; color:var(--ink) !important; }
+#habitCard .hsp.rq { border-style:solid !important; }
 #habitCard .hsp.on { background:var(--hb) !important; border:1.5px solid var(--hb) !important; color:var(--paper) !important; }
+/* tick slot always there (small empty ring → ✓), so tapping never changes the pill's width */
+#habitCard .hsp, #habitCard .hbqx:not(.more) { display:inline-flex !important; align-items:center; gap:6px; }
+#habitCard .hsp i, #habitCard .hbqx i { font-style:normal; flex:none; width:12px; height:12px; box-sizing:border-box; border-radius:50%; border:1.5px solid currentColor; opacity:.45; font-size:0; line-height:12px; text-align:center; transition:opacity .15s; }
+#habitCard .hsp.on i, #habitCard .hbqx.on i { border-color:transparent; opacity:1; font-size:11px; font-weight:700; }
 .hbsh .hsu { padding:10px 12px; margin-bottom:8px; border-radius:14px; background:var(--tile); border:1px solid var(--line); }
 .hbsh .hsu1 { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; } .hbsh .hsu1 b { font-size:15px; font-weight:600; }
 .hbsh .hsux { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted); }
@@ -5473,13 +5480,9 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       var s = hStreak(h), st = s >= 2 ? ' · streak ' + s : '';
       if (h.kind === 'surah') {
         var RQ = sReqList(h, d), OPT = (h.surahs || []).filter(function (n) { return RQ.indexOf(n) < 0; }), SS = RQ, sd = RQ.filter(function (n) { return sRead(h, d, n); }).length;
-        return '<div class="hbp hbs" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbsl">' + SS.map(function (n) {
-          var x = hLog(d, h.id + ':' + n), on = x && x.v > 0;
-          var r = sRule(h, n);
-          return '<button type="button" class="hss' + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '"><i>' + (on ? ic('check') : '') + '</i><span>' + esc(surN(n)) + '<small>' + (r === 'd' ? T('setiap hari', 'every day') : T('hari ini', 'today')) + '</small></span></button>';
-        }).join('') + '</div>' + (OPT.length ? '<div class="hbso"><span>' + T('Pilihan', 'Optional') + '</span>' + OPT.map(function (n) {
-          var on = sRead(h, d, n), r = sRule(h, n);
-          return '<button type="button" class="hsp' + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '" title="' + esc(r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r)) + '">' + (on ? '✓ ' : '') + esc(surN(n)) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+        return '<div class="hbp hbs" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div>' +
+          (SS.length ? '<div class="hbso req"><span>' + T('Wajib', 'Required') + '</span><div>' + SS.map(function (n) { return surPill(h, d, n, true); }).join('') + '</div></div>' : '') +
+          (OPT.length ? '<div class="hbso"><span>' + T('Pilihan', 'Optional') + '</span><div>' + OPT.map(function (n) { return surPill(h, d, n, false); }).join('') + '</div></div>' : '') + '</div>';
       }
       if (h.kind === 'prayer') {
         return '<div class="hbp" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'sun') + '<b>' + esc(h.n) + '</b><small>' + st.replace(' · ', '') + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbps">' + PRAY.map(function (p) {
@@ -5623,11 +5626,17 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var Q = qadaList(P); if (!Q.length) return '';
     var owed = Q.filter(function (q) { return !q.done; }).length, T = hT, open = QOPEN[P.id], show = open ? Q : Q.slice(0, 6);
     return '<div class="hbq"><div class="hbqh">' + ic('alert') + '<b>' + (owed ? T('Qada belum ditunai: ', 'Qada still owed: ') + owed : T('Semua qada selesai ✓', 'All qada done ✓')) + '</b></div>' +
-      '<div class="hbqc">' + show.map(function (q) { return '<button type="button" class="hbqx' + (q.done ? ' on' : '') + '" data-qd="' + q.d + '" data-qs="' + q.slot + '" data-qp="' + P.id + '">' + (q.done ? '✓ ' : '') + prayName(q.slot) + ' · ' + fmtD(q.d) + '</button>'; }).join('') +
+      '<div class="hbqc">' + show.map(function (q) { return '<button type="button" class="hbqx' + (q.done ? ' on' : '') + '" data-qd="' + q.d + '" data-qs="' + q.slot + '" data-qp="' + P.id + '"><i>✓</i>' + prayName(q.slot) + ' · ' + fmtD(q.d) + '</button>'; }).join('') +
       (Q.length > 6 ? '<button type="button" class="hbqx more" data-qm="' + P.id + '">' + (open ? T('Kurang', 'Less') : '+' + (Q.length - 6) + T(' lagi', ' more')) + '</button>' : '') + '</div>' +
       '<p class="hbhint">' + T('Tekan bila dah qada. Tekan lagi untuk batal.', 'Tap once the qada is done. Tap again to undo.') + '</p></div>';
   }
   var QOPEN = {};
+  // one surah as a pill; the tick always has its own space so the pill keeps the same width when tapped
+  function surPill(h, d, n, req) {
+    var on = sRead(h, d, n), r = sRule(h, n), T = hT;
+    var tip = req ? (r === 'd' ? T('wajib setiap hari', 'required every day') : T('wajib hari ini', 'required today')) : (r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r));
+    return '<button type="button" class="hsp' + (req ? ' rq' : '') + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '" title="' + esc(tip) + '" aria-pressed="' + on + '"><i>✓</i>' + esc(surN(n)) + '</button>';
+  }
   function hFrac(h, d) {   // 0..1 how much of habit h was done on day d (partial credit for prayers, surahs, counts)
     if (h.kind === 'prayer') return PRAY.filter(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.n !== 'clear' && x.v > 0; }).length / 5;
     if (h.kind === 'surah') { var S2 = sReqList(h, d); return S2.length ? S2.filter(function (n) { return sRead(h, d, n); }).length / S2.length : 0; }
