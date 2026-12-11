@@ -2059,6 +2059,7 @@ body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:1
 #habitCard .hbso > span { font-size:11px; color:var(--muted); margin-right:2px; min-width:46px; }
 #habitCard .hsp { all:unset; cursor:pointer; padding:5px 10px !important; border-radius:999px !important; font-size:12px !important; font-weight:500 !important; border:1.5px dashed var(--hring) !important; background:var(--paper) !important; color:var(--ink) !important; }
 #habitCard .hsp.rq { border-style:solid !important; }
+#habitCard .hsp small { font-size:10.5px; font-weight:500; opacity:.6; margin-left:-1px; } #habitCard .hsp.on small { opacity:.8; }
 #habitCard .hsp.on { background:var(--hb) !important; border:1.5px solid var(--hb) !important; color:var(--paper) !important; }
 /* tick slot always there (small empty ring → ✓), so tapping never changes the pill's width */
 #habitCard .hsp, #habitCard .hbqx:not(.more) { display:inline-flex !important; align-items:center; gap:6px; }
@@ -5632,10 +5633,14 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   }
   var QOPEN = {};
   // one surah as a pill; the tick always has its own space so the pill keeps the same width when tapped
+  function sTag(r) {   // when a surah is required, as a tiny tag: "harian" / "Jum" / "Isn, Kha"; nothing for plain optional
+    if (r === '-') return ''; if (r === 'd') return hT('harian', 'daily');
+    var DN = S.lang === 'en' ? DSH_EN : DSH_BM; return r.split('').map(function (c) { return DN[+c]; }).join(', ');
+  }
   function surPill(h, d, n, req) {
     var on = sRead(h, d, n), r = sRule(h, n), T = hT;
     var tip = req ? (r === 'd' ? T('wajib setiap hari', 'required every day') : T('wajib hari ini', 'required today')) : (r === '-' ? T('pilihan', 'optional') : T('wajib: ', 'required: ') + sRuleTxt(r));
-    return '<button type="button" class="hsp' + (req ? ' rq' : '') + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '" title="' + esc(tip) + '" aria-pressed="' + on + '"><i>✓</i>' + esc(surN(n)) + '</button>';
+    return '<button type="button" class="hsp' + (req ? ' rq' : '') + (on ? ' on' : '') + '" data-su="' + h.id + ':' + n + '" title="' + esc(tip) + '" aria-pressed="' + on + '"><i>✓</i>' + esc(surN(n)) + (sTag(r) ? '<small>' + sTag(r) + '</small>' : '') + '</button>';
   }
   function hFrac(h, d) {   // 0..1 how much of habit h was done on day d (partial credit for prayers, surahs, counts)
     if (h.kind === 'prayer') return PRAY.filter(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.n !== 'clear' && x.v > 0; }).length / 5;
