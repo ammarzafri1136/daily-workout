@@ -2311,6 +2311,9 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   }
   // server + app pop-up messages are written in Malay; show them in English when the app is in English
   var MSG_EN = [
+    [/^Tabiat ditambah\.$/, 'Habit added.'], [/^Tabiat dikemas kini\.$/, 'Habit updated.'], [/^Tabiat dipadam\.$/, 'Habit deleted.'],
+    [/^Tabiat tak dijumpai\.$/, 'Habit not found.'], [/^Isi nama tabiat\.$/, 'Enter a habit name.'], [/^Maksimum 12 tabiat aktif\.$/, 'Up to 12 active habits.'],
+    [/^Pilih sekurang-kurangnya satu surah\.$/, 'Pick at least one surah.'], [/^Tarikh tak sah\.$/, 'Invalid date.'], [/^Tabiat tak sah\.$/, 'Invalid habit.'], [/^Nilai tak sah\.$/, 'Invalid value.'],
     [/^(\d+) workout disimpan untuk (.+?)\.$/, function (m, n, d) { return n + ' workout' + (n === '1' ? '' : 's') + ' saved for ' + d + '.'; }],
     [/^Perubahan disimpan untuk (.+?)\.$/, 'Changes saved for $1.'],
     [/^(Rest day|Workout) dipadam\. Salinan disimpan dalam (.+?)\.$/, '$1 deleted. A copy is kept in $2.'],
@@ -3205,7 +3208,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var dk = card.querySelector('.box.date .k'); if (dk) { dk.appendChild($('dayName')); }
     setTimeout(paintDateDays, 0); setTimeout(paintDateDays, 800);
     var th = card.querySelector('thead th');
-    var ib = document.createElement('button'); ib.type = 'button'; ib.className = 'hintbtn'; ib.setAttribute('aria-label', 'Cara isi / How to fill'); ib.innerHTML = ic('info');
+    var ib = document.createElement('button'); ib.type = 'button'; ib.className = 'hintbtn'; ib.setAttribute('aria-label', typeof S !== 'undefined' && S && S.lang === 'en' ? 'How to fill' : 'Cara isi'); ib.innerHTML = ic('info');
     th.appendChild(ib);
     var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'clear notebtn'; nb.title = 'Nota'; nb.setAttribute('aria-label', 'Nota / Notes'); nb.innerHTML = ic('pen');
     acts.insertBefore(nb, $('clearBtn'));
@@ -5481,25 +5484,25 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       var s = hStreak(h), st = s >= 2 ? ' · streak ' + s : '';
       if (h.kind === 'surah') {
         var RQ = sReqList(h, d), OPT = (h.surahs || []).filter(function (n) { return RQ.indexOf(n) < 0; }), SS = RQ, sd = RQ.filter(function (n) { return sRead(h, d, n); }).length;
-        return '<div class="hbp hbs" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(h.n) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div>' +
+        return '<div class="hbp hbs" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'rec') + '<b>' + esc(hName(h)) + '</b><small>' + (RQ.length ? sd + '/' + RQ.length + T(' wajib', ' required') : T('tiada wajib hari ni', 'none required today')) + st + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div>' +
           (SS.length ? '<div class="hbso req"><span>' + T('Wajib', 'Required') + '</span><div>' + SS.map(function (n) { return surPill(h, d, n, true); }).join('') + '</div></div>' : '') +
           (OPT.length ? '<div class="hbso"><span>' + T('Pilihan', 'Optional') + '</span><div>' + OPT.map(function (n) { return surPill(h, d, n, false); }).join('') + '</div></div>' : '') + '</div>';
       }
       if (h.kind === 'prayer') {
-        return '<div class="hbp" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'sun') + '<b>' + esc(h.n) + '</b><small>' + st.replace(' · ', '') + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbps">' + PRAY.map(function (p) {
+        return '<div class="hbp" data-h="' + h.id + '"><div class="hbpt">' + ic(h.ic || 'sun') + '<b>' + esc(hName(h)) + '</b><small>' + st.replace(' · ', '') + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbps">' + PRAY.map(function (p) {
           var x = hLog(d, h.id + ':' + p[0]), v = x && x.n !== 'clear' ? x.v : null;
           return '<button type="button" class="hps' + (v === null ? '' : v === 0 ? ' miss' : v === 4 ? ' late' : ' on') + '" data-pr="' + h.id + ':' + p[0] + '"><i>' + (v === null ? '' : v === 0 ? '–' : '✓') + '</i>' + (en ? p[2] : p[1]) + '<small>' + (v === null ? '&nbsp;' : PST[v][en ? 1 : 0]) + '</small></button>';
         }).join('') + '</div><p class="hbhint">' + T('Tekan lagi untuk tukar status', 'Tap again to change the status') + '</p>' + qadaBox(h) + '</div>';
       }
       var x = hLog(d, h.id), v = x ? x.v : 0, ok = hDone(h, d), cnt = h.type === 'count' || h.kind === 'quran';
       var sub = h.kind === 'quran' ? T('sasaran ', 'goal ') + h.target + T(' m/s', ' p.') + (quranPos(h) ? ' · ' + T('ms ', 'p. ') + quranPos(h) : '') : (cnt ? T('sasaran ', 'goal ') + h.target : '');
-      return '<div class="hb' + (ok ? ' ok' : '') + '" data-h="' + h.id + '"><span class="hbi">' + ic(h.ic || 'check') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(h.n) + '</b><small>' + [sub, st.replace(' · ', '')].filter(Boolean).join(' · ') + '</small></span>' +
+      return '<div class="hb' + (ok ? ' ok' : '') + '" data-h="' + h.id + '"><span class="hbi">' + ic(h.ic || 'check') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(hName(h)) + '</b><small>' + [sub, st.replace(' · ', '')].filter(Boolean).join(' · ') + '</small></span>' +
         (cnt ? '<span class="hbc"><button type="button" data-dec="' + h.id + '" aria-label="−">−</button><b>' + v + '</b><button type="button" data-inc="' + h.id + '" aria-label="+">+</button></span>' : '<button type="button" class="hbk' + (ok ? ' on' : '') + '" data-tg="' + h.id + '" aria-label="' + T('Tanda', 'Mark') + '">' + (ok ? ic('check') : '') + '</button>') + '</div>';
     }).join('');
-    if (off.length) html += '<p class="hbe">' + T('Rehat hari ni: ', 'Not today: ') + off.map(function (h) { return esc(h.n); }).join(', ') + '</p>';
+    if (off.length) html += '<p class="hbe">' + T('Rehat hari ni: ', 'Not today: ') + off.map(function (h) { return esc(hName(h)); }).join(', ') + '</p>';
     if (B.length) html += '<div class="hbg">' + T('Tabiat buruk · hari clean', 'Bad habits · clean days') + '</div>' + B.map(function (h) {
       var c = hClean(h), x = hLog(d, h.id), pct = c.next ? Math.min(100, Math.round(100 * c.cur / c.next)) : 100, saved = h.rm ? ' · RM' + (h.rm * c.cur).toFixed(0) : '';
-      return '<div class="hb bad" data-h="' + h.id + '"><span class="hbi">' + ic(h.ic || 'xc') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(h.n) + '</b><small>' + [c.next ? '→ ' + c.next : '', c.best > c.cur ? T('terbaik ', 'best ') + c.best : '', saved.replace(' · ', '')].filter(Boolean).join(' · ') + '</small><i class="hbbar"><i style="width:' + pct + '%"></i></i></span>' +
+      return '<div class="hb bad" data-h="' + h.id + '"><span class="hbi">' + ic(h.ic || 'xc') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(hName(h)) + '</b><small>' + [c.next ? '→ ' + c.next : '', c.best > c.cur ? T('terbaik ', 'best ') + c.best : '', saved.replace(' · ', '')].filter(Boolean).join(' · ') + '</small><i class="hbbar"><i style="width:' + pct + '%"></i></i></span>' +
         '<span class="hbcl"><b>' + c.cur + '</b><small>' + T('hari', 'days') + '</small></span>' +
         (x && x.v > 0 ? '<button type="button" class="hbslip undo" data-un="' + h.id + '">' + T('Batal', 'Undo') + '</button>' : '<button type="button" class="hbslip" data-sl="' + h.id + '">' + T('Tergelincir', 'Slipped') + '</button>') + '</div>';
     }).join('');
@@ -5540,8 +5543,13 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     [['Surah pilihan', 'Chosen surahs'], { n: 'Surah pilihan', kind: 'surah', surahs: [67, 18], sreq: { 67: 'd', 18: '5' }, ic: 'moon', pick: true }],
     [['Tinggal: vape/rokok', 'Quit: vape/smoking'], { n: 'Vape / rokok', kind: 'bad', ic: 'h-smoke' }],
     [['Tinggal: minuman manis', 'Quit: sugary drinks'], { n: 'Minuman manis', kind: 'bad', ic: 'h-soda' }]];
-  function tplChips(have) { var H = (HAB && HAB.habits || []).map(function (h) { return h.n.toLowerCase(); }); return '<div class="hbtpl">' + HAB_TPL.map(function (t, i) { return H.indexOf(t[1].n.toLowerCase()) >= 0 ? '' : '<button type="button" data-tpl="' + i + '" class="' + (t[1].kind === 'bad' ? 'bad' : '') + '">' + hT(t[0][0], t[0][1]) + '</button>'; }).join('') + '</div>'; }
+  function tplChips(have) { var H = (HAB && HAB.habits || []).map(function (h) { return hName(h).toLowerCase(); }); return '<div class="hbtpl">' + HAB_TPL.map(function (t, i) { return H.indexOf(hName(t[1]).toLowerCase()) >= 0 ? '' : '<button type="button" data-tpl="' + i + '" class="' + (t[1].kind === 'bad' ? 'bad' : '') + '">' + hT(t[0][0], t[0][1]) + '</button>'; }).join('') + '</div>'; }
+  // a habit still called by a template's default name is shown in the app's language (your own names are left alone)
+  var HAB_NAMES = [['Minum air', 'Drink water'], ['Regangan 10 min', 'Stretch 10 min'], ['Baca 20 m/s', 'Read 20 pages'], ['Tidur sebelum 23:00', 'Bed before 23:00'],
+    ['Solat 5 waktu', 'Five daily prayers'], ['Baca Al-Quran', 'Read the Quran'], ['Surah pilihan', 'Chosen surahs'], ['Vape / rokok', 'Vape / smoking'], ['Minuman manis', 'Sugary drinks']];
+  function hName(h) { var n = String(h && h.n || ''), k = n.toLowerCase(); for (var i = 0; i < HAB_NAMES.length; i++) if (HAB_NAMES[i][0].toLowerCase() === k || HAB_NAMES[i][1].toLowerCase() === k) return HAB_NAMES[i][S.lang === 'en' ? 1 : 0]; return n; }
   function saveHabit(h, after) {
+    if (h && !h.id && !h.del && h.n) h = Object.assign({}, h, { n: hName(h) });   // a template saved in English mode gets its English name
     RUN().withSuccessHandler(function (r) { if (r && r.ok) { show('ok', r.message); loadHabits(); if (after) after(); } else show('bad', (r && r.message) || hT('Gagal simpan', 'Couldn’t save')); })
       .withFailureHandler(function (e) { show('bad', (e && e.message) || hT('Gagal simpan', 'Couldn’t save')); }).appSaveHabit(h);
   }
@@ -5553,8 +5561,8 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var chip = function (name, val, cur, lab) { return '<button type="button" class="hsc' + (String(cur) === String(val) ? ' on' : '') + '" data-' + name + '="' + val + '">' + lab + '</button>'; };
     $('dBody').innerHTML = '<div class="hbsh">' + (h ? '' : '<div class="grp">' + T('Templat cepat', 'Quick templates') + '</div>' + tplChips()) +
       '<div class="grp">' + T('Kategori', 'Category') + '</div><div class="hsr">' + chip('k', 'good', e.kind, T('Baik · bina', 'Good · build')) + chip('k', 'bad', e.kind, T('Buruk · tinggalkan', 'Bad · quit')) + chip('k', 'prayer', e.kind, T('Solat 5 waktu', 'Prayers')) + chip('k', 'quran', e.kind, 'Al-Quran') + chip('k', 'surah', e.kind, T('Surah pilihan', 'Chosen surahs')) + '</div>' +
-      '<div class="grp">' + T('Nama', 'Name') + '</div><input id="hsN" class="hsin" maxlength="40" value="' + esc(e.n || '') + '" placeholder="' + T('cth. Minum air', 'e.g. Drink water') + '">' +
-      '<div class="grp">' + T('Ikon', 'Icon') + '</div><div class="hsr hsic' + (HAB_IC.indexOf(e.ic) >= HAB_IC_N ? ' all' : '') + '">' + HAB_IC.map(function (n, i) { return '<button type="button" class="hsc' + (i >= HAB_IC_N ? ' xtra' : '') + (e.ic === n ? ' on' : '') + '" data-i="' + n + '" aria-label="' + n + '">' + ic(n) + '</button>'; }).join('') +
+      '<div class="grp">' + T('Nama', 'Name') + '</div><input id="hsN" class="hsin" maxlength="40" value="' + esc(e.n ? hName(e) : '') + '" placeholder="' + T('cth. Minum air', 'e.g. Drink water') + '">' +
+      '<div class="grp">' + T('Ikon', 'Icon') + '</div><div class="hsr hsic' + (HAB_IC.indexOf(e.ic) >= HAB_IC_N ? ' all' : '') + '">' + HAB_IC.map(function (n, i) { return '<button type="button" class="hsc' + (i >= HAB_IC_N ? ' xtra' : '') + (e.ic === n ? ' on' : '') + '" data-i="' + n + '" aria-label="' + T('Ikon ', 'Icon ') + (i + 1) + '">' + ic(n) + '</button>'; }).join('') +
         '<button type="button" class="hsc hsmore" aria-label="' + T('Lagi ikon', 'More icons') + '" aria-expanded="false">+</button></div>' +
       '<div class="hsg" data-for="good"><div class="grp">' + T('Jenis', 'Type') + '</div><div class="hsr">' + chip('t', 'bool', e.type, T('Ya / Tidak', 'Yes / No')) + chip('t', 'count', e.type, T('Kiraan', 'Count')) + '</div></div>' +
       '<div class="hsg" data-for="count quran"><div class="grp">' + T('Sasaran sehari', 'Daily goal') + '</div><input id="hsTg" class="hsin" inputmode="numeric" value="' + (e.target || 1) + '"></div>' +
@@ -5728,7 +5736,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var T = hT;
     el.innerHTML = B.map(function (h) {
       var c = hClean(h), lv = chLevel(h, c.cur), left = lv.goal - c.cur;
-      return '<div class="chb"><div class="chh"><b>' + esc(h.n) + '</b><span><b>' + Math.min(c.cur, lv.goal) + '</b> / ' + lv.goal + T(' hari', ' days') + '</span></div>' +
+      return '<div class="chb"><div class="chh"><b>' + esc(hName(h)) + '</b><span><b>' + Math.min(c.cur, lv.goal) + '</b> / ' + lv.goal + T(' hari', ' days') + '</span></div>' +
         chSvg(lv.goal, Math.min(c.cur, lv.goal)) +
         '<p class="chp">' + (c.cur >= 365 ? T('Cabaran 365 hari tamat — luar biasa!', '365-day challenge complete — outstanding!') : T(left + ' hari lagi untuk tamatkan cabaran ' + lv.goal + ' hari', left + ' more days to finish the ' + lv.goal + '-day challenge')) +
         (c.best > c.cur ? T(' · terbaik ' + c.best, ' · best ' + c.best) : '') + '</p>' +
@@ -5772,11 +5780,11 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     $('cHabList').innerHTML = '<div class="hdl">' + A.map(function (h) {
       if (h.kind === 'bad') {
         var c = hClean(h), sl = (HAB.log || []).filter(function (x) { return x.id === h.id && x.v > 0 && x.d >= from && x.d <= to; }).length;
-        return '<div class="hdr bad"><span class="hdn">' + ic(h.ic || 'xc') + '<b>' + esc(h.n) + '</b></span><span class="hdv"><b>' + c.cur + '</b> ' + T('hari clean', 'clean days') + '<small>' + T('terbaik ', 'best ') + c.best + ' · ' + sl + T(' kali tergelincir', ' slips') + '</small></span></div>';
+        return '<div class="hdr bad"><span class="hdn">' + ic(h.ic || 'xc') + '<b>' + esc(hName(h)) + '</b></span><span class="hdv"><b>' + c.cur + '</b> ' + T('hari clean', 'clean days') + '<small>' + T('terbaik ', 'best ') + c.best + ' · ' + sl + T(' kali tergelincir', ' slips') + '</small></span></div>';
       }
       var n = 0, d0 = 0; for (var k3 = from; k3 <= to; k3 = addDays(k3, 1)) if (hOn(h, k3)) { n++; if (hDone(h, k3)) d0++; }
       var p = n ? Math.round(100 * d0 / n) : 0;
-      return '<div class="hdr"><span class="hdn">' + ic(h.ic || 'check') + '<b>' + esc(h.n) + '</b></span><span class="hdv"><b>' + p + '%</b><small>' + d0 + '/' + n + T(' hari · streak ', ' days · streak ') + hStreak(h) + '</small></span><i class="hdb"><i style="width:' + p + '%"></i></i></div>';
+      return '<div class="hdr"><span class="hdn">' + ic(h.ic || 'check') + '<b>' + esc(hName(h)) + '</b></span><span class="hdv"><b>' + p + '%</b><small>' + d0 + '/' + n + T(' hari · streak ', ' days · streak ') + hStreak(h) + '</small></span><i class="hdb"><i style="width:' + p + '%"></i></i></div>';
     }).join('') + '</div>';
     // Solat 5 waktu
     var P = A.filter(function (h) { return h.kind === 'prayer'; })[0];
@@ -6517,6 +6525,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   LANG_OBS.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   function setLang(l) {
     S.lang = l; saveSettings();
+    try { [].forEach.call(document.querySelectorAll('.hintbtn'), function (b) { b.setAttribute('aria-label', l === 'en' ? 'How to fill' : 'Cara isi'); }); if (HAB) renderHabits(); } catch (e) {}
     try { if (typeof paintTitle === 'function') paintTitle(); } catch (e) {}
     try { if (REC && REC.length) renderRecent(); } catch (e) {}
     try { if (DASH) renderDash(); } catch (e) {}
