@@ -641,7 +641,8 @@
 
   <div id="cardView">
   <div id="missBar" hidden role="status"></div>
-  <div class="seg htabs" id="hTabs"><button type="button" data-t="w" class="on">Workout</button><button type="button" data-t="s">Sleep</button><button type="button" data-t="k">Walk</button></div>
+  <div class="seg htabs" id="hTabs"><button type="button" data-t="w" class="on">Workout</button><button type="button" data-t="s">Sleep</button><button type="button" data-t="k">Walk</button><button type="button" data-t="h">Habits</button></div>
+  <div class="card hab" id="habitCard" style="display:none"></div>
   <div class="card" id="wkCard">
     <div class="editbar" id="editBar"><span id="editText">Mengedit</span><button type="button" class="theme" id="editCancel">Batal</button></div>
     <div class="title">
@@ -810,7 +811,7 @@
 <script>
   // ---------------- Data link: Apps Script page (google.script.run) or hosted app (fetch to /exec) ----------------
   var API_URL = 'https://script.google.com/macros/s/AKfycbxxCfawx8eZZt6WlNmhuAUGfv3yYw6QV6UTg2yXTeumh5iXrUNXzj4Js4Jejaz_3c4l/exec';
-  var API_NAMES = ['appSaveWorkout', 'appSaveRest', 'appGetRecent', 'appGetDashboard', 'appGetDay', 'appDeleteEntry', 'appUpdateWorkout', 'appUpdateRest', 'appSaveSleep', 'appDeleteSleep', 'appSaveWalk', 'appDeleteWalk', 'appRecheckReview'];
+  var API_NAMES = ['appSaveWorkout', 'appSaveRest', 'appGetRecent', 'appGetDashboard', 'appGetDay', 'appDeleteEntry', 'appUpdateWorkout', 'appUpdateRest', 'appSaveSleep', 'appDeleteSleep', 'appSaveWalk', 'appDeleteWalk', 'appRecheckReview', 'appGetHabits', 'appSaveHabit', 'appLogHabit'];
   function apiKey() { try { return localStorage.getItem('dw-key') || ''; } catch (e) { return ''; } }
   function inAppsScript() { return typeof google !== 'undefined' && google.script && google.script.run; }
   function RUN() {
@@ -877,7 +878,7 @@
       paintSync();
       var en = enL();
       if (typeof show === 'function') show(skipped.length ? 'warn' : 'ok', skipped.length ? (en ? 'Synced, but these were not saved:' : 'Dah sync, tapi yang ni tak disimpan:') : (en ? '✔ Offline records synced.' : '✔ Rekod offline dah dihantar.'), skipped);
-      try { loadRecent(); loadSleepAll(); if (DASH) loadDash(); } catch (e) {}
+      try { loadRecent(); loadSleepAll(); loadHabits(); if (DASH) loadDash(); } catch (e) {}
     }
   }
   window.addEventListener('online', function () { paintSync(); flushQueue(); });
@@ -1909,6 +1910,74 @@ body.dark #missBar { background:color-mix(in srgb, #f87171 14%, var(--paper)); b
 body.dark #missBar .mbi { color:#fca5a5; background:color-mix(in srgb, #f87171 20%, var(--paper)); }
 body.dark #missBar .mbf { background:#f87171; color:#1b0505; }
 
+/* Home tabs: four positions now (Workout · Sleep · Walk · Habits) */
+.htabs::before { width:calc((100% - 4px) / 4) !important; left:2px !important; }
+.htabs:has(> [data-t="w"].on)::before { transform:none !important; }
+.htabs:has(> [data-t="s"].on)::before { transform:translateX(100%) !important; }
+.htabs:has(> [data-t="k"].on)::before { transform:translateX(200%) !important; }
+.htabs:has(> [data-t="h"].on)::before { transform:translateX(300%) !important; }
+.htabs button { font-size:13px !important; padding:9px 2px !important; }
+
+/* Habit Tracker card */
+#habitCard { --hb:#0f766e; } body.dark #habitCard { --hb:#5eead4; }
+#habitCard .hbh { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+#habitCard .hbh h2 { margin:0 !important; flex:1; display:flex; align-items:center; gap:8px; font-size:19px; }
+#habitCard .hbh h2 .ico { width:20px; height:20px; }
+#habitCard .hbd { display:flex; align-items:center; gap:2px; font-size:13px; color:var(--pen); white-space:nowrap; }
+#habitCard .hbd b { font-weight:600; }
+#habitCard .hbn, #habitCard .hbadd { all:unset; cursor:pointer; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+#habitCard .hbn:disabled { opacity:.3; } #habitCard .hbn .ico { width:15px; height:15px; } #habitCard .flip { transform:scaleX(-1); }
+#habitCard .hbadd { background:var(--tile); border:1px solid var(--line); color:var(--ink); font-size:20px; font-weight:500; }
+#habitCard .hbe { color:var(--muted); font-size:13px; margin:6px 2px 10px; }
+#habitCard .hbr { display:flex; align-items:center; gap:12px; margin:0 0 10px; }
+#habitCard .hbr span { display:flex; flex-direction:column; } #habitCard .hbr b { font-size:18px; font-weight:600; } #habitCard .hbr small { font-size:12px; color:var(--muted); }
+#habitCard .hrb { fill:none; stroke:var(--tile); stroke-width:5; } #habitCard .hrf { fill:none; stroke:var(--hb); stroke-width:5; stroke-linecap:round; transition:stroke-dasharray .35s; }
+#habitCard .hbr.pf small { color:var(--hb); font-weight:600; }
+#habitCard .hb { display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 8px 6px 10px; margin-bottom:6px; border-radius:12px; background:var(--tile); border:1px solid var(--line); }
+#habitCard .hbi { flex:none; width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:var(--hb); background:color-mix(in srgb, var(--hb) 12%, var(--paper)); }
+#habitCard .hbi .ico { width:17px; height:17px; }
+#habitCard .hbn2 { flex:1; min-width:0; display:flex; flex-direction:column; cursor:pointer; } #habitCard .hbn2 b { font-size:14px; font-weight:600; }
+#habitCard .hbn2 small { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#habitCard .hbk { all:unset; cursor:pointer; flex:none; width:32px; height:32px; border-radius:50%; border:2px solid var(--edge); display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+#habitCard .hbk.on { background:var(--hb); border-color:var(--hb); color:var(--paper); } #habitCard .hbk .ico { width:17px; height:17px; }
+#habitCard .hb.ok .hbn2 b { color:var(--muted); }
+#habitCard .hbc { flex:none; display:flex; align-items:center; gap:4px; } #habitCard .hbc b { min-width:26px; text-align:center; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+#habitCard .hbc button { all:unset; cursor:pointer; width:30px; height:30px; border-radius:50%; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:17px; color:var(--hb); }
+#habitCard .hbp { padding:10px; margin-bottom:6px; border-radius:12px; background:var(--tile); border:1px solid var(--line); }
+#habitCard .hbpt { display:flex; align-items:center; gap:8px; margin-bottom:8px; } #habitCard .hbpt > .ico { width:18px; height:18px; color:var(--hb); }
+#habitCard .hbpt b { font-size:14px; font-weight:600; } #habitCard .hbpt small { flex:1; font-size:12px; color:var(--muted); }
+#habitCard .hbe2 { all:unset; cursor:pointer; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--muted); } #habitCard .hbe2 .ico { width:15px; height:15px; }
+#habitCard .hbps { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; }
+#habitCard .hps { all:unset; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:500; color:var(--ink); }
+#habitCard .hps i { font-style:normal; width:34px; height:34px; border-radius:50%; border:2px solid var(--edge); display:flex; align-items:center; justify-content:center; box-sizing:border-box; font-weight:700; }
+#habitCard .hps.on i { background:var(--hb); border-color:var(--hb); color:var(--paper); }
+#habitCard .hps.late i { background:color-mix(in srgb, var(--hb) 45%, var(--paper)); border-color:transparent; color:var(--ink); }
+#habitCard .hps.miss i { border-style:dashed; color:var(--muted); }
+#habitCard .hps small { font-size:11px; color:var(--muted); }
+#habitCard .hbhint { margin:8px 0 0; font-size:11px; color:var(--muted); }
+#habitCard .hbg { margin:12px 2px 6px; font-size:13px; font-weight:600; color:var(--muted); }
+#habitCard .hb.bad .hbi { color:#dc2626; background:color-mix(in srgb, #dc2626 10%, var(--paper)); }
+body.dark #habitCard .hb.bad .hbi { color:#fca5a5; }
+#habitCard .hbbar { display:block; height:3px; border-radius:2px; background:var(--line); margin-top:4px; } #habitCard .hbbar i { display:block; height:3px; border-radius:2px; background:#dc2626; }
+#habitCard .hbcl { flex:none; display:flex; flex-direction:column; align-items:center; line-height:1; } #habitCard .hbcl b { font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; } #habitCard .hbcl small { font-size:11px; color:var(--muted); }
+#habitCard .hbslip { all:unset; cursor:pointer; flex:none; padding:7px 10px; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); border:1px solid var(--line); background:var(--paper); }
+#habitCard .hbslip.sure { color:#fff; background:#dc2626; border-color:#dc2626; } #habitCard .hbslip.undo { color:var(--ink); }
+#habitCard .hbtpl, #detail .hbtpl { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.hbtpl button { all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:500; background:var(--tile); border:1px solid var(--line); color:var(--ink); }
+.hbtpl button.bad { color:#b91c1c; } body.dark .hbtpl button.bad { color:#fca5a5; }
+#habitCard .hbown, .hssave, .hsdel { all:unset; cursor:pointer; display:block; text-align:center; padding:12px; border-radius:999px; font-size:15px; font-weight:600; margin-top:8px; box-sizing:border-box; width:100%; }
+#habitCard .hbown { background:var(--tile); border:1px solid var(--line); }
+.hssave { background:var(--accent); color:#fff; } body.dark .hssave { color:#121211; }
+.hsdel { color:#b91c1c; } body.dark .hsdel { color:#fca5a5; }
+.hsh { display:block; padding:2px 0 16px; } .hsh .grp { margin:14px 2px 6px; font-size:13px; font-weight:600; color:var(--muted); }
+.hsh .hsr { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.hsh .hsc { all:unset; cursor:pointer; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:500; background:var(--tile); border:1px solid var(--line); color:var(--ink); display:inline-flex; align-items:center; }
+.hsh .hsc.on { background:var(--accent); border-color:var(--accent); color:#fff; } body.dark .hsh .hsc.on { color:#121211; }
+.hsh .hsic .hsc { padding:7px; } .hsh .hsc .ico { width:18px; height:18px; }
+.hsh .hsin { width:100%; box-sizing:border-box; border-radius:12px; padding:11px 13px; font-size:15px; margin-bottom:6px; border:1px solid var(--line) !important; background:var(--tile) !important; color:var(--ink); outline:none; }
+.hsh .hsin:focus { border-color:var(--accent) !important; }
+.hsh .hsg[hidden] { display:none; }
+
 /* entered values use the pen colour from the palette, not a stray royal blue */
 input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
 </style>
@@ -2711,13 +2780,14 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   try { HTAB = localStorage.getItem('dw-htab') || 'w'; } catch (e) {}
   function setHTab(t, anim) {
     setTimeout(function () { try { alignDays(); } catch (e) {} }, 40);
-    var prev = HTAB, ORD = 'wsk'; HTAB = ORD.indexOf(t) >= 0 ? t : 'w'; try { localStorage.setItem('dw-htab', HTAB); } catch (e) {}
+    var prev = HTAB, ORD = 'wskh'; HTAB = ORD.indexOf(t) >= 0 ? t : 'w'; try { localStorage.setItem('dw-htab', HTAB); } catch (e) {}
     [].forEach.call($('hTabs').children, function (b) { b.classList.toggle('on', b.dataset.t === HTAB); });
     $('hTabs').dataset.on = HTAB;
-    var CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard' };
+    var CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard', h: 'habitCard' };
+    if (HTAB === 'h' && !HAB) loadHabits(); else if (HTAB === 'h') renderHabits();
     Object.keys(CARD).forEach(function (k) { $(CARD[k]).style.display = HTAB === k ? '' : 'none'; });
     if (anim && prev !== HTAB) slideIn($(CARD[HTAB]), ORD.indexOf(HTAB) > ORD.indexOf(prev));
-    if (DTAB !== HTAB) { DTAB = HTAB; try { paintDTab(false); } catch (e) {} }   // Home and Dashboard share one Workout/Sleep choice
+    if (DTAB !== HTAB && HTAB !== 'h') { DTAB = HTAB; try { paintDTab(false); } catch (e) {} }   // Home and Dashboard share one Workout/Sleep choice
     try { paintMiss(); } catch (e) {}
   }
   [].forEach.call($('hTabs').children, function (b) { b.onclick = function () { setHTab(b.dataset.t, true); }; });
@@ -3595,6 +3665,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-12-11', ['Baharu: tab Tabiat di Home. Tabiat baik (tanda atau kiraan, ikut jadual), tabiat buruk dengan kiraan hari clean dan butang Tergelincir, serta templat Solat 5 waktu (tunai / awal waktu / berjemaah / lewat / terlepas) dan Baca Al-Quran (muka surat sehari + kedudukan 1–604).', 'New: a Habits tab on Home. Good habits (tick or count, on a schedule), bad habits with a clean-day counter and a Slipped button, plus Five daily prayers (prayed / early / jamaah / late / missed) and Read the Quran (pages a day + position 1–604) templates.'], 'g-habit'],
     ['2026-12-11', ['Notis "Data tak lengkap" di Home: kalau ada hari dalam 7 hari lepas yang belum diisi untuk tab yang dibuka (Workout/rehat, Tidur atau langkah harian), notis merah lembut keluar dengan tarikhnya. Tekan Isi untuk terus isi tarikh tu, atau × untuk sembunyi sampai esok.', 'A "Missing data" notice on Home: if any of the last 7 days has nothing logged for the open tab (workout/rest, sleep or daily steps), a soft red notice shows the dates. Tap Fill to jump to that date, or × to hide it until tomorrow.'], 'g-rec'],
     ['2026-11-29', ['Lebih senang dibaca: teks kelabu kini lebih gelap (kontras ikut garis panduan Apple) dan tulisan kecil sekurang-kurangnya 11pt.', 'Easier to read: grey text is darker (contrast follows Apple guidelines) and small text is at least 11pt.'], 'g-set'],
     ['2026-11-29', ['Personal Best: tekan mana-mana rekod untuk buka butirannya di situ (dropdown), tekan lagi untuk tutup.', 'Personal Best: tap any record to open its details in place (dropdown), tap again to close.'], 'g-pb'],
@@ -3729,6 +3800,13 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Petua hari ini</b> berubah setiap hari ikut data kau.', 'The <b>tip of the day</b> changes daily based on your data.'),
       T('<b>Apa yang baru</b>: 3 kemas kini terkini. Leret ke kiri atau kanan (atau tekan ×) untuk buang, macam notifikasi. Ikon <b>tong sampah</b> buang semuanya.', '<b>What’s new</b>: the 3 latest updates. Swipe left or right (or tap ×) to remove one, like a notification. The <b>bin</b> icon clears them all.'),
       T('Ikon <b>senarai</b> tunjuk senarai penuh termasuk yang dah dibuang (warna pudar). Buka yang pudar untuk bawa balik ke halaman utama.', 'The <b>list</b> icon shows the full list, including removed ones (faded). Open a faded one to bring it back to the home page.')]), null, 'knowledge centre bantuan help berita news baru what new buang remove leret swipe');
+    add('g-habit', 'guide', T('Tabiat (Habit Tracker)', 'Habits (Habit Tracker)'), ul([
+      T('Tab <b>Tabiat</b> di Home (sebelah Jalan). Tekan <b>+</b> untuk tambah, atau pilih templat cepat. Tekan nama tabiat untuk ubah atau padam (salinan masuk ke DELETED (BACKUP)).', 'The <b>Habits</b> tab on Home (next to Walk). Tap <b>+</b> to add one, or pick a quick template. Tap a habit’s name to edit or delete it (a copy goes to DELETED (BACKUP)).'),
+      T('<b>Tabiat baik</b>: Ya/Tidak (tekan bulatan) atau Kiraan (− / + sampai capai sasaran). Jadual setiap hari atau hari tertentu. Cincin di atas tunjuk berapa yang siap; semua siap + tiada tergelincir = <b>hari sempurna</b>.', '<b>Good habits</b>: Yes/No (tap the circle) or Count (− / + up to the goal). Every day or chosen days. The ring shows how many are done; all done + no slips = a <b>perfect day</b>.'),
+      T('<b>Tabiat buruk</b>: nombor besar = <b>hari clean</b> (naik sendiri setiap hari). Tekan <b>Tergelincir</b> dua kali (pengesahan) bila terbuat — kaunter mula semula; <b>Batal</b> kalau tersilap. Milestone 1, 3, 7, 14, 30, 60, 90, 180, 365 hari; pilihan RM dijimat sehari.', '<b>Bad habits</b>: the big number is your <b>clean days</b> (it counts up by itself). Tap <b>Slipped</b> twice (to confirm) if it happens — the counter restarts; <b>Undo</b> if it was a mistake. Milestones at 1, 3, 7, 14, 30, 60, 90, 180, 365 days; optional RM saved per day.'),
+      T('<b>Solat 5 waktu</b>: tekan setiap waktu untuk tanda; tekan lagi untuk tukar status: tunai → awal waktu → berjemaah → lewat → terlepas → kosong.', '<b>Five daily prayers</b>: tap each prayer to mark it; tap again to change: prayed → early → jamaah → late → missed → blank.'),
+      T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
+      T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.')]), null, 'tabiat habit habits solat prayer quran al-quran clean bad buruk vape rokok air');
     add('g-rec', 'guide', T('Records & Dashboard', 'Records & Dashboard'), ul([
       T('<b>Data tak lengkap</b> (Home): notis merah lembut bila ada hari dalam 7 hari lepas (bukan hari ini) yang belum diisi untuk tab yang dibuka — Workout/rehat, Tidur atau langkah harian. Hanya dikira dari hari pertama kau guna fungsi tu. <b>Isi</b> terus letak tarikh tu dalam kad; <b>×</b> sembunyi sampai esok.', '<b>Missing data</b> (Home): a soft red notice when any of the last 7 days (not today) has nothing logged for the open tab — workout/rest, sleep or daily steps. It only counts from the first day you used that feature. <b>Fill</b> puts that date in the card; <b>×</b> hides it until tomorrow.'),
       T('Bar bawah: tekan, atau seret jari sepanjang bar dan lepaskan di tab yang dikehendaki.', 'Bottom bar: tap, or slide your finger along it and let go on the tab you want.'),
@@ -5122,6 +5200,9 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var t = REC_TODAY || todayKey(), have = {}, first = null, out = [];
     if (tab === 'w') { if (!REC) return null; REC.forEach(function (x) { if (x.activity === 'Workout' || x.activity === 'Rest Day') { have[x.date] = 1; if (!first || x.date < first) first = x.date; } }); }
     else if (tab === 's') { if (SLEEP_ALL === null) return null; SLEEP_ALL.forEach(function (x) { have[x.d] = 1; if (!first || x.d < first) first = x.d; }); }
+    else if (tab === 'h') { if (!HAB) return null; var GH = (HAB.habits || []).filter(function (h) { return h.active && h.kind !== 'bad'; }); if (!GH.length) return [];
+      (HAB.log || []).forEach(function (x) { var hid = x.id.split(':')[0]; if (x.n !== 'clear' && GH.some(function (h) { return h.id === hid; })) { have[x.d] = 1; if (!first || x.d < first) first = x.d; } });
+      if (!first) return []; for (var j = 7; j >= 1; j--) { var kk = addDays(t, -j); if (kk >= first && !have[kk] && GH.some(function (h) { return hOn(h, kk); })) out.push(kk); } return out; }
     else if (tab === 'k') { if (WALK_ALL === null) return null; WALK_ALL.forEach(function (x) { if (+x.day > 0) { have[x.d] = 1; if (!first || x.d < first) first = x.d; } }); }
     else return null;
     if (!first) return [];
@@ -5136,16 +5217,156 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var en = S.lang === 'en', M = en ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
     var lab = function (k) { return +k.slice(8) + ' ' + M[+k.slice(5, 7) - 1]; };
     var dates = L.slice(0, 3).map(lab).join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : '');
-    var what = { w: en ? 'workout / rest' : 'workout / rehat', s: en ? 'sleep' : 'tidur', k: en ? 'daily steps' : 'langkah harian' }[tab];
+    var what = { w: en ? 'workout / rest' : 'workout / rehat', s: en ? 'sleep' : 'tidur', k: en ? 'daily steps' : 'langkah harian', h: en ? 'habits' : 'tabiat' }[tab];
     el.innerHTML = '<span class="mbi">' + ic('pen') + '</span><span class="mbt"><b>' + (en ? 'Missing data: ' + L.length + (L.length === 1 ? ' day' : ' days') : 'Data tak lengkap: ' + L.length + ' hari') + '</b><small>' + dates + ' · ' + what + '</small></span>' +
       '<button type="button" class="mbf">' + (en ? 'Fill' : 'Isi') + '</button><button type="button" class="mbx" aria-label="' + (en ? 'Hide until tomorrow' : 'Sembunyi sampai esok') + '">' + ic('x') + '</button>';
     el.querySelector('.mbx').onclick = function () { gone[tab] = t; try { localStorage.setItem('dw-missx', JSON.stringify(gone)); } catch (e) {} el.hidden = true; };
     el.querySelector('.mbf').onclick = function () {
+      if (tab === 'h') { HDATE = L[0]; renderHabits(); var hc = $('habitCard'); if (hc) hc.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       var id = { w: 'date', s: 'sleepDate', k: 'walkDate' }[tab], inp = $(id); if (!inp) return;
       inp.value = isoToDmy(L[0]); ['input', 'change', 'blur'].forEach(function (ev) { inp.dispatchEvent(new Event(ev, { bubbles: true })); });
       var card = $({ w: 'wkCard', s: 'sleepCard', k: 'walkCard' }[tab]); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     el.hidden = false;
+  }
+  // ---------------- Habit Tracker (Tabiat): good habits, bad habits (clean days), Solat 5 waktu, Baca Al-Quran ----------------
+  var HAB = null, HDATE = null, HPEND = {};
+  var HAB_IC = ['check', 'walk', 'dumbbell', 'bed', 'moon', 'sun', 'coffee', 'flame', 'bulb', 'clock', 'rec', 'trophy'];
+  var PRAY = [['subuh', 'Subuh', 'Fajr'], ['zohor', 'Zohor', 'Dhuhr'], ['asar', 'Asar', 'Asr'], ['maghrib', 'Maghrib', 'Maghrib'], ['isyak', 'Isyak', 'Isha']];
+  var PST = { 1: ['tunai', 'prayed'], 2: ['awal', 'early'], 3: ['jemaah', 'jamaah'], 4: ['lewat', 'late'], 0: ['terlepas', 'missed'] };
+  var PCYC = [null, 1, 2, 3, 4, 0];   // tap cycles: blank → tunai → awal waktu → berjemaah → lewat → terlepas → blank
+  var MILES = [1, 3, 7, 14, 30, 60, 90, 180, 365];
+  function loadHabits() {
+    RUN().withSuccessHandler(function (d) { HAB = d || { habits: [], log: [] }; HAB.L = {}; (HAB.log || []).forEach(function (x) { HAB.L[x.d + '|' + x.id] = x; }); renderHabits(); try { paintMiss(); } catch (e) {} })
+      .withFailureHandler(function () { if (!HAB) { HAB = { habits: [], log: [], L: {} }; renderHabits(); } }).appGetHabits();
+  }
+  function hT(bm, en) { return S.lang === 'en' ? en : bm; }
+  function hDay() { return HDATE || REC_TODAY || todayKey(); }
+  function hLog(d, id) { return HAB && HAB.L[d + '|' + id]; }
+  function hOn(h, d) { if (h.sched === 'daily' || !h.sched) return true; var m = /^days:(.*)$/.exec(h.sched); return !m || m[1].split(',').indexOf(String(new Date(d + 'T00:00:00').getDay())) >= 0; }
+  function hDone(h, d) {   // good habit complete on day d?
+    if (h.kind === 'prayer') return PRAY.every(function (p) { var x = hLog(d, h.id + ':' + p[0]); return x && x.v > 0; });
+    var x = hLog(d, h.id); return !!x && (h.kind === 'quran' || h.type === 'count' ? x.v >= h.target : x.v > 0);
+  }
+  function hStreak(h) { var d = hDay(), n = 0; if (!hDone(h, d)) d = addDays(d, -1); for (var i = 0; i < 400; i++) { if (!hOn(h, d)) { d = addDays(d, -1); continue; } if (!hDone(h, d)) break; n++; d = addDays(d, -1); } return n; }
+  function hClean(h) {   // bad habit: days since last slip (or since the start date); best run too
+    var slips = (HAB.log || []).filter(function (x) { return x.id === h.id && x.v > 0; }).map(function (x) { return x.d; }).sort();
+    var from = h.from || slips[0] || hDay(), t = hDay(), last = slips.filter(function (s) { return s <= t; }).pop();
+    var start = last ? addDays(last, 1) : from, cur = Math.max(0, Math.round((Date.parse(t) - Date.parse(start)) / 864e5) + (last === t ? 0 : 1));
+    if (last === t) cur = 0;
+    var best = cur, prev = from; slips.forEach(function (s) { var run = Math.round((Date.parse(s) - Date.parse(prev)) / 864e5); if (run > best) best = run; prev = addDays(s, 1); });
+    return { cur: cur, best: best, slipToday: last === t, next: MILES.filter(function (m) { return m > cur; })[0] || 0 };
+  }
+  function hSet(id, v, note, extra) {   // optimistic: update now, then save; roll back if the save fails
+    var d = hDay(), k = d + '|' + id, old = HAB.L[k];
+    HAB.L[k] = { d: d, id: id, v: v, n: note || '', x: extra == null ? (old ? old.x : null) : extra };
+    HAB.log = (HAB.log || []).filter(function (x) { return !(x.d === d && x.id === id); }).concat([HAB.L[k]]);
+    renderHabits(); try { paintMiss(); } catch (e) {}
+    RUN().withSuccessHandler(function (r) { if (!r || !r.ok) fail(r && r.message); })
+      .withFailureHandler(function (e) { fail(e && e.message); }).appLogHabit(d, id, v, note || '', extra == null ? (old ? old.x : '') : extra);
+    function fail(m) { if (old) HAB.L[k] = old; else delete HAB.L[k]; HAB.log = HAB.log.filter(function (x) { return !(x.d === d && x.id === id); }).concat(old ? [old] : []); renderHabits(); show('bad', (m || hT('Gagal simpan tabiat', 'Couldn’t save the habit'))); }
+  }
+  function renderHabits() {
+    var box = $('habitCard'); if (!box) return;
+    var d = hDay(), t = REC_TODAY || todayKey(), en = S.lang === 'en', T = hT;
+    var M = en ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+    var dl = (d === t ? T('Hari ini', 'Today') : shortDay(d)) + ' · ' + (+d.slice(8)) + ' ' + M[+d.slice(5, 7) - 1];
+    var head = '<div class="hbh"><h2>' + ic('check', 'ti') + T('Tabiat', 'Habits') + '</h2><span class="hbd"><button type="button" class="hbn" data-dn="-1" aria-label="' + T('Hari sebelum', 'Previous day') + '">' + ic('right', 'flip') + '</button><b>' + dl + '</b><button type="button" class="hbn" data-dn="1"' + (d >= t ? ' disabled' : '') + ' aria-label="' + T('Hari seterusnya', 'Next day') + '">' + ic('right') + '</button></span><button type="button" class="hbadd" aria-label="' + T('Tambah tabiat', 'Add habit') + '">+</button></div>';
+    if (!HAB) { box.innerHTML = head + '<p class="hbe">' + T('Memuatkan…', 'Loading…') + '</p>'; return wire(); }
+    var A = (HAB.habits || []).filter(function (h) { return h.active; });
+    if (!A.length) { box.innerHTML = head + '<p class="hbe">' + T('Belum ada tabiat. Pilih satu untuk mula:', 'No habits yet. Pick one to start:') + '</p>' + tplChips() + '<button type="button" class="hbown">' + T('+ Tabiat sendiri', '+ Your own habit') + '</button>'; return wire(); }
+    var G = A.filter(function (h) { return h.kind !== 'bad' && hOn(h, d); }), B = A.filter(function (h) { return h.kind === 'bad'; }), off = A.filter(function (h) { return h.kind !== 'bad' && !hOn(h, d); });
+    var done = G.filter(function (h) { return hDone(h, d); }).length, slipped = B.some(function (h) { var x = hLog(d, h.id); return x && x.v > 0; });
+    var perfect = G.length && done === G.length && !slipped, C = 2 * Math.PI * 19;
+    var html = head;
+    if (G.length) html += '<div class="hbr' + (perfect ? ' pf' : '') + '"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" class="hrb"/><circle cx="23" cy="23" r="19" class="hrf" stroke-dasharray="' + (C * done / G.length).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 23 23)"/></svg><span><b>' + done + ' / ' + G.length + '</b><small>' + (perfect ? T('Hari sempurna ✓', 'Perfect day ✓') : T((G.length - done) + ' lagi untuk hari sempurna', (G.length - done) + ' more for a perfect day')) + '</small></span></div>';
+    html += G.map(function (h) {
+      var s = hStreak(h), st = s >= 2 ? ' · ' + s + T(' hari berturut', '-day streak') : '';
+      if (h.kind === 'prayer') {
+        return '<div class="hbp"><div class="hbpt">' + ic(h.ic || 'sun') + '<b>' + esc(h.n) + '</b><small>' + st.replace(' · ', '') + '</small><button type="button" class="hbe2" data-ed="' + h.id + '" aria-label="' + T('Ubah', 'Edit') + '">' + ic('pen') + '</button></div><div class="hbps">' + PRAY.map(function (p) {
+          var x = hLog(d, h.id + ':' + p[0]), v = x && x.n !== 'clear' ? x.v : null;
+          return '<button type="button" class="hps' + (v === null ? '' : v === 0 ? ' miss' : v === 4 ? ' late' : ' on') + '" data-pr="' + h.id + ':' + p[0] + '"><i>' + (v === null ? '' : v === 0 ? '–' : '✓') + '</i>' + (en ? p[2] : p[1]) + '<small>' + (v === null ? '&nbsp;' : PST[v][en ? 1 : 0]) + '</small></button>';
+        }).join('') + '</div><p class="hbhint">' + T('Tekan lagi untuk tukar: tunai → awal waktu → berjemaah → lewat → terlepas', 'Tap again to change: prayed → early → jamaah → late → missed') + '</p></div>';
+      }
+      var x = hLog(d, h.id), v = x ? x.v : 0, ok = hDone(h, d), cnt = h.type === 'count' || h.kind === 'quran';
+      var sub = h.kind === 'quran' ? T('sasaran ', 'goal ') + h.target + T(' m/s', ' pages') + (quranPos(h) ? ' · ' + T('ms ', 'p. ') + quranPos(h) + '/604' : '') : (cnt ? T('sasaran ', 'goal ') + h.target : '');
+      return '<div class="hb' + (ok ? ' ok' : '') + '"><span class="hbi">' + ic(h.ic || 'check') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(h.n) + '</b><small>' + [sub, st.replace(' · ', '')].filter(Boolean).join(' · ') + '</small></span>' +
+        (cnt ? '<span class="hbc"><button type="button" data-dec="' + h.id + '" aria-label="−">−</button><b>' + v + '</b><button type="button" data-inc="' + h.id + '" aria-label="+">+</button></span>' : '<button type="button" class="hbk' + (ok ? ' on' : '') + '" data-tg="' + h.id + '" aria-label="' + T('Tanda', 'Mark') + '">' + (ok ? ic('check') : '') + '</button>') + '</div>';
+    }).join('');
+    if (off.length) html += '<p class="hbe">' + T('Rehat hari ni: ', 'Not today: ') + off.map(function (h) { return esc(h.n); }).join(', ') + '</p>';
+    if (B.length) html += '<div class="hbg">' + T('Tabiat buruk · hari clean', 'Bad habits · clean days') + '</div>' + B.map(function (h) {
+      var c = hClean(h), x = hLog(d, h.id), pct = c.next ? Math.min(100, Math.round(100 * c.cur / c.next)) : 100, saved = h.rm ? ' · RM' + (h.rm * c.cur).toFixed(0) + T(' dijimat', ' saved') : '';
+      return '<div class="hb bad"><span class="hbi">' + ic(h.ic || 'xc') + '</span><span class="hbn2" data-ed="' + h.id + '"><b>' + esc(h.n) + '</b><small>' + T('terbaik ', 'best ') + c.best + (c.next ? T(' · seterusnya ', ' · next ') + c.next : '') + saved + '</small><i class="hbbar"><i style="width:' + pct + '%"></i></i></span>' +
+        '<span class="hbcl"><b>' + c.cur + '</b><small>' + T('hari', 'days') + '</small></span>' +
+        (x && x.v > 0 ? '<button type="button" class="hbslip undo" data-un="' + h.id + '">' + T('Batal', 'Undo') + '</button>' : '<button type="button" class="hbslip" data-sl="' + h.id + '">' + T('Tergelincir', 'Slipped') + '</button>') + '</div>';
+    }).join('');
+    box.innerHTML = html; wire();
+    function wire() {
+      [].forEach.call(box.querySelectorAll('[data-dn]'), function (b) { b.onclick = function () { if (b.disabled) return; HDATE = addDays(hDay(), +b.dataset.dn); if (HDATE >= (REC_TODAY || todayKey())) HDATE = null; renderHabits(); }; });
+      var ad = box.querySelector('.hbadd'); if (ad) ad.onclick = function () { habitSheet(null); };
+      var ow = box.querySelector('.hbown'); if (ow) ow.onclick = function () { habitSheet(null); };
+      [].forEach.call(box.querySelectorAll('[data-tpl]'), function (b) { b.onclick = function () { saveHabit(HAB_TPL[+b.dataset.tpl][1]); }; });
+      [].forEach.call(box.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { habitSheet(HAB.habits.filter(function (h) { return h.id === b.dataset.ed; })[0]); }; });
+      [].forEach.call(box.querySelectorAll('[data-tg]'), function (b) { b.onclick = function () { var x = hLog(hDay(), b.dataset.tg); hSet(b.dataset.tg, x && x.v > 0 ? 0 : 1); allDone(); }; });
+      [].forEach.call(box.querySelectorAll('[data-inc],[data-dec]'), function (b) { b.onclick = function () {
+        var id = b.dataset.inc || b.dataset.dec, h = HAB.habits.filter(function (z) { return z.id === id; })[0], x = hLog(hDay(), id), v = Math.max(0, (x ? x.v : 0) + (b.dataset.inc ? 1 : -1));
+        var ex = h.kind === 'quran' ? Math.max(0, Math.min(604, (quranPos(h) || 0) + (b.dataset.inc ? 1 : -1))) : null;
+        hSet(id, v, '', ex); allDone(); }; });
+      [].forEach.call(box.querySelectorAll('[data-pr]'), function (b) { b.onclick = function () { var x = hLog(hDay(), b.dataset.pr), i = PCYC.indexOf(x && x.n !== 'clear' ? x.v : null); var nv = PCYC[(i + 1) % PCYC.length]; hSet(b.dataset.pr, nv === null ? 0 : nv, nv === null ? 'clear' : ''); allDone(); }; });
+      [].forEach.call(box.querySelectorAll('[data-sl]'), function (b) { b.onclick = function () {
+        if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Pasti?', 'Sure?'); b.classList.add('sure'); setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = T('Tergelincir', 'Slipped'); b.classList.remove('sure'); } }, 3500); return; }
+        hSet(b.dataset.sl, 1); sfx('bad'); }; });
+      [].forEach.call(box.querySelectorAll('[data-un]'), function (b) { b.onclick = function () { hSet(b.dataset.un, 0); }; });
+    }
+    function allDone() { setTimeout(function () { var G2 = (HAB.habits || []).filter(function (h) { return h.active && h.kind !== 'bad' && hOn(h, hDay()); }); if (G2.length && G2.every(function (h) { return hDone(h, hDay()); })) sfx('okPB'); }, 30); }
+  }
+  function quranPos(h) { var L = (HAB.log || []).filter(function (x) { return x.id === h.id && x.x != null && x.d <= hDay(); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; }); return L.length ? L[L.length - 1].x : 0; }
+  var HAB_TPL = [
+    [['Minum air', 'Drink water'], { n: 'Minum air', kind: 'good', type: 'count', target: 8, ic: 'coffee' }],
+    [['Regangan 10 min', 'Stretch 10 min'], { n: 'Regangan 10 min', kind: 'good', type: 'bool', ic: 'dumbbell' }],
+    [['Baca 20 m/s', 'Read 20 pages'], { n: 'Baca 20 m/s', kind: 'good', type: 'bool', ic: 'rec' }],
+    [['Tidur sebelum 23:00', 'Bed before 23:00'], { n: 'Tidur sebelum 23:00', kind: 'good', type: 'bool', ic: 'bed' }],
+    [['Solat 5 waktu', 'Five daily prayers'], { n: 'Solat 5 waktu', kind: 'prayer', ic: 'sun' }],
+    [['Baca Al-Quran', 'Read the Quran'], { n: 'Baca Al-Quran', kind: 'quran', type: 'count', target: 4, ic: 'rec' }],
+    [['Tinggal: vape/rokok', 'Quit: vape/smoking'], { n: 'Vape / rokok', kind: 'bad', ic: 'flame' }],
+    [['Tinggal: minuman manis', 'Quit: sugary drinks'], { n: 'Minuman manis', kind: 'bad', ic: 'coffee' }]];
+  function tplChips(have) { var H = (HAB && HAB.habits || []).map(function (h) { return h.n.toLowerCase(); }); return '<div class="hbtpl">' + HAB_TPL.map(function (t, i) { return H.indexOf(t[1].n.toLowerCase()) >= 0 ? '' : '<button type="button" data-tpl="' + i + '" class="' + (t[1].kind === 'bad' ? 'bad' : '') + '">' + hT(t[0][0], t[0][1]) + '</button>'; }).join('') + '</div>'; }
+  function saveHabit(h, after) {
+    RUN().withSuccessHandler(function (r) { if (r && r.ok) { show('ok', r.message); loadHabits(); if (after) after(); } else show('bad', (r && r.message) || hT('Gagal simpan', 'Couldn’t save')); })
+      .withFailureHandler(function (e) { show('bad', (e && e.message) || hT('Gagal simpan', 'Couldn’t save')); }).appSaveHabit(h);
+  }
+  function habitSheet(h) {   // add / edit pop-up (the detail sheet)
+    var en = S.lang === 'en', T = hT, e = h || { kind: 'good', type: 'bool', target: 1, sched: 'daily', ic: 'check' };
+    var days = /^days:(.*)$/.exec(e.sched || '') ? e.sched.slice(5).split(',') : [], DN = en ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
+    DBACK = null; $('detailBack').style.display = 'none';
+    $('dTitle').textContent = h ? T('Ubah tabiat', 'Edit habit') : T('Tambah tabiat', 'Add habit');
+    var chip = function (name, val, cur, lab) { return '<button type="button" class="hsc' + (String(cur) === String(val) ? ' on' : '') + '" data-' + name + '="' + val + '">' + lab + '</button>'; };
+    $('dBody').innerHTML = '<div class="hsh">' + (h ? '' : '<div class="grp">' + T('Templat cepat', 'Quick templates') + '</div>' + tplChips()) +
+      '<div class="grp">' + T('Kategori', 'Category') + '</div><div class="hsr">' + chip('k', 'good', e.kind, T('Baik · bina', 'Good · build')) + chip('k', 'bad', e.kind, T('Buruk · tinggalkan', 'Bad · quit')) + chip('k', 'prayer', e.kind, T('Solat 5 waktu', 'Prayers')) + chip('k', 'quran', e.kind, 'Al-Quran') + '</div>' +
+      '<div class="grp">' + T('Nama', 'Name') + '</div><input id="hsN" class="hsin" maxlength="40" value="' + esc(e.n || '') + '" placeholder="' + T('cth. Minum air', 'e.g. Drink water') + '">' +
+      '<div class="grp">' + T('Ikon', 'Icon') + '</div><div class="hsr hsic">' + HAB_IC.map(function (n) { return '<button type="button" class="hsc' + (e.ic === n ? ' on' : '') + '" data-i="' + n + '" aria-label="' + n + '">' + ic(n) + '</button>'; }).join('') + '</div>' +
+      '<div class="hsg" data-for="good"><div class="grp">' + T('Jenis', 'Type') + '</div><div class="hsr">' + chip('t', 'bool', e.type, T('Ya / Tidak', 'Yes / No')) + chip('t', 'count', e.type, T('Kiraan', 'Count')) + '</div></div>' +
+      '<div class="hsg" data-for="count quran"><div class="grp">' + T('Sasaran sehari', 'Daily goal') + '</div><input id="hsTg" class="hsin" inputmode="numeric" value="' + (e.target || 1) + '"></div>' +
+      '<div class="hsg" data-for="good prayer quran"><div class="grp">' + T('Jadual', 'Schedule') + '</div><div class="hsr hsd">' + chip('s', 'daily', days.length ? 'x' : 'daily', T('Setiap hari', 'Every day')) + DN.map(function (n, i) { return '<button type="button" class="hsc dd' + (days.indexOf(String(i)) >= 0 ? ' on' : '') + '" data-d="' + i + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      '<div class="hsg" data-for="bad"><div class="grp">' + T('Clean sejak', 'Clean since') + '</div><input id="hsF" class="hsin" type="date" value="' + (e.from || (REC_TODAY || todayKey())) + '">' +
+      '<div class="grp">' + T('RM sehari dijimat (pilihan)', 'RM saved per day (optional)') + '</div><input id="hsRm" class="hsin" inputmode="decimal" value="' + (e.rm || '') + '"></div>' +
+      '<button type="button" class="hssave">' + T('Simpan tabiat', 'Save habit') + '</button>' + (h ? '<button type="button" class="hsdel">' + T('Padam tabiat', 'Delete habit') + '</button>' : '') + '</div>';
+    var B = $('dBody'), st = { k: e.kind, t: e.type || 'bool', i: e.ic || 'check', days: days.slice() };
+    function vis() { [].forEach.call(B.querySelectorAll('.hsg'), function (g) { var f = g.dataset.for.split(' '); g.hidden = !(f.indexOf(st.k) >= 0 || (st.k === 'good' && st.t === 'count' && f.indexOf('count') >= 0)); }); }
+    function pick(attr, key) { [].forEach.call(B.querySelectorAll('[data-' + attr + ']'), function (b) { b.onclick = function () { st[key] = b.dataset[attr]; [].forEach.call(B.querySelectorAll('[data-' + attr + ']'), function (c) { c.classList.toggle('on', c === b); }); vis(); }; }); }
+    pick('k', 'k'); pick('t', 't'); pick('i', 'i');
+    var all = B.querySelector('[data-s]'); all.onclick = function () { st.days = []; all.classList.add('on'); [].forEach.call(B.querySelectorAll('.dd'), function (c) { c.classList.remove('on'); }); };
+    [].forEach.call(B.querySelectorAll('.dd'), function (b) { b.onclick = function () { var i = st.days.indexOf(b.dataset.d); if (i >= 0) st.days.splice(i, 1); else st.days.push(b.dataset.d); b.classList.toggle('on', i < 0); all.classList.toggle('on', !st.days.length); }; });
+    [].forEach.call(B.querySelectorAll('[data-tpl]'), function (b) { b.onclick = function () { saveHabit(HAB_TPL[+b.dataset.tpl][1], closeDetail); }; });
+    B.querySelector('.hssave').onclick = function () {
+      var n = $('hsN').value.trim(); if (!n) { $('hsN').focus(); sfx('bad'); return; }
+      var o = { id: h ? h.id : '', n: n, kind: st.k, type: st.k === 'good' ? st.t : (st.k === 'quran' ? 'count' : 'bool'), target: +$('hsTg').value || 1, ic: st.i,
+        sched: st.days.length ? 'days:' + st.days.sort().join(',') : 'daily', from: $('hsF').value, rm: +$('hsRm').value || 0, order: h ? h.order : undefined };
+      saveHabit(o, closeDetail);
+    };
+    var del = B.querySelector('.hsdel'); if (del) del.onclick = function () { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = T('Tekan sekali lagi untuk padam', 'Tap again to delete'); return; } saveHabit({ id: h.id, del: true }, closeDetail); };
+    vis();
+    $('detail').classList.add('on'); $('detailBg').classList.add('on');
   }
   function paintWeekReport() {
     var el = $('wkReport'); if (!el) return;
@@ -5401,7 +5622,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   paintDTab();
   // swipe left / right anywhere on Home or the Dashboard to change Workout / Sleep / Walk (the visible panel follows the finger)
   (function () {
-    var ORD = 'wsk', st = null, CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard' }, DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash' };
+    var ORD = 'wsk', st = null, CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard', h: 'habitCard' }, DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash' };
     function skip(t) {   // leave inputs, charts, sideways-scrolling things, sheets and the bottom bar alone
       for (var e = t; e && e !== document.body; e = e.parentNode) {
         if (e.nodeType !== 1) continue;
@@ -5425,7 +5646,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       if (!st || !st.el) return;
       var dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
       if (!st.dir && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) st.dir = Math.abs(dx) > Math.abs(dy) * 1.4 ? 1 : -1;
-      if (st.dir === 1) { var i = ORD.indexOf(st.dash ? DTAB : HTAB), edge = (dx > 0 && i === 0) || (dx < 0 && i === ORD.length - 1);
+      if (st.dir === 1) { var OR = st.dash ? 'wsk' : 'wskh', i = OR.indexOf(st.dash ? DTAB : HTAB), edge = (dx > 0 && i === 0) || (dx < 0 && i === OR.length - 1);
         st.el.style.transition = 'none'; st.el.style.transform = 'translateX(' + (dx * (edge ? .12 : .3)).toFixed(1) + 'px)'; }
     }, { passive: true });
     function reset(el) { if (!el) return; el.style.transition = 'transform .2s ease'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 220); }
@@ -5434,10 +5655,10 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       var s2 = st; st = null; reset(s2.el);
       var p = (e.changedTouches && e.changedTouches[0]) || { clientX: s2.x, clientY: s2.y }, dx = p.clientX - s2.x, dy = p.clientY - s2.y, fast = Date.now() - s2.t < 700;
       if (s2.dir !== 1 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || (!fast && Math.abs(dx) < 110)) return;
-      var i = ORD.indexOf(s2.dash ? DTAB : HTAB) + (dx < 0 ? 1 : -1);
-      if (i < 0 || i >= ORD.length) return;
+      var OR = s2.dash ? 'wsk' : 'wskh', i = OR.indexOf(s2.dash ? DTAB : HTAB) + (dx < 0 ? 1 : -1);
+      if (i < 0 || i >= OR.length) return;
       s2.el.style.transform = '';
-      if (s2.dash) { DTAB = ORD[i]; paintDTabDir(dx < 0); setHTab(DTAB); } else setHTab(ORD[i], true);
+      if (s2.dash) { DTAB = OR[i]; paintDTabDir(dx < 0); setHTab(DTAB); } else setHTab(OR[i], true);
       try { if (navigator.vibrate) navigator.vibrate(8); } catch (e2) {}
     }, { passive: true });
     document.addEventListener('touchcancel', function () { if (st) { reset(st.el); st = null; } }, { passive: true });
@@ -5784,7 +6005,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     'Today': 'Hari ini', 'Yest.': 'Semalam', 'Yesterday': 'Semalam', 'Custom': 'Pilih', 'Range': 'Julat', 'This week': 'Minggu ini',
     'ACTUAL': 'SEBENAR', 'TARGET': 'SASARAN', 'AWAKE': 'TERJAGA', 'DATE': 'TARIKH', 'DURATION (MIN)': 'TEMPOH (MIN)', 'WAKE-UP DATE': 'TARIKH BANGUN',
     'WORKOUT': 'WORKOUT', 'Actual': 'Sebenar', 'Target': 'Sasaran', 'Dark': 'Gelap', 'Bright': 'Cerah', 'Dark mode': 'Mod gelap', 'Bright mode': 'Mod cerah',
-    'Walk': 'Jalan', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
+    'Walk': 'Jalan', 'Habits': 'Tabiat', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
     'Settings': 'Tetapan', 'Edit': 'Ubah', 'Sleep': 'Tidur', 'Sleep Tracker': 'Rekod Tidur', 'Daily Workout': 'Workout Harian',
     'Rest Day': 'Hari Rehat', 'Workout vs Rest Day': 'Workout vs Hari Rehat', 'History workout': 'Sejarah workout', 'History tidur': 'Sejarah tidur',
     'Progress latihan': 'Kemajuan latihan', 'Home': 'Utama', 'Target default': 'Target asal', 'Streak workout': 'Streak workout',
