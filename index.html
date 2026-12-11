@@ -612,7 +612,7 @@
 
   <div id="dashView" style="display:none">
     <div class="card">
-      <div class="seg dtabs" id="dTabs"><button type="button" data-t="w" class="on">Workout</button><button type="button" data-t="s">Sleep</button><button type="button" data-t="k">Walk</button></div>
+      <div class="seg dtabs" id="dTabs"><button type="button" data-t="w" class="on">Workout</button><button type="button" data-t="s">Sleep</button><button type="button" data-t="k">Walk</button><button type="button" data-t="h">Habits</button></div>
       <div class="dh">DASHBOARD <span id="dLabel"></span></div>
       <div class="flt seg2" id="dFilter"><button type="button" data-r="today">Today</button><button type="button" data-r="week" title="This week">This week</button><button type="button" data-r="7d">7D</button><button type="button" data-r="14d">14D</button><button type="button" data-r="30d" class="on">30D</button><button type="button" data-r="90d">90D</button><button type="button" data-r="custom">Custom</button></div>
       <div class="crange" id="dCustom"><label>Dari<input type="date" id="dFrom"></label><span>→</span><label>Hingga<input type="date" id="dTo"></label></div>
@@ -620,6 +620,13 @@
         <div class="kpis" id="sKpi"></div>
         <div class="ch"><h4><span class="hic" data-ic="bed"></span>Statistik tidur</h4><div id="cSleep"></div></div>
         <div class="ch"><h4><span class="hic" data-ic="moon"></span>History tidur</h4><div id="cHeat"></div></div>
+      </div>
+      <div id="habitDash" style="display:none">
+        <div class="kpis" id="hdKpi"></div>
+        <div class="ch"><h4><span class="hic" data-ic="cal"></span>Habit history</h4><div id="cHabHeat"></div></div>
+        <div class="ch"><h4><span class="hic" data-ic="check"></span>Each habit</h4><div id="cHabList"></div></div>
+        <div class="ch"><h4><span class="hic" data-ic="sun"></span>Solat 5 waktu</h4><div id="cHabPray"></div></div>
+        <div class="ch"><h4><span class="hic" data-ic="rec"></span>Al-Quran</h4><div id="cHabQuran"></div></div>
       </div>
       <div id="walkDash" style="display:none">
         <div class="kpis" id="kKpi"></div>
@@ -1911,13 +1918,43 @@ body.dark #missBar .mbi { color:#fca5a5; background:color-mix(in srgb, #f87171 2
 body.dark #missBar .mbf { background:#f87171; color:#1b0505; }
 
 /* Home tabs: four positions now (Workout · Sleep · Walk · Habits) */
-.htabs::before { width:calc((100% - 4px) / 4) !important; left:2px !important; }
-.htabs:has(> [data-t="w"].on)::before { transform:none !important; }
-.htabs:has(> [data-t="s"].on)::before { transform:translateX(100%) !important; }
-.htabs:has(> [data-t="k"].on)::before { transform:translateX(200%) !important; }
-.htabs:has(> [data-t="h"].on)::before { transform:translateX(300%) !important; }
-.htabs button { font-size:13px !important; padding:9px 2px !important; }
+#hTabs::before, body.csurf #hTabs::before, body.dark #hTabs::before { left:4px !important; width:calc((100% - 8px) / 4) !important; }
+#hTabs:has(> [data-t="w"].on)::before { transform:none !important; }
+#hTabs:has(> [data-t="s"].on)::before { transform:translateX(100%) !important; }
+#hTabs:has(> [data-t="k"].on)::before { transform:translateX(200%) !important; }
+#hTabs:has(> [data-t="h"].on)::before { transform:translateX(300%) !important; }
+#hTabs { display:grid !important; grid-template-columns:repeat(4, 1fr) !important; }
+#hTabs button { font-size:13px !important; padding:9px 2px !important; min-width:0; white-space:nowrap; }
 
+#dTabs::before, body.csurf #dTabs::before, body.dark #dTabs::before { left:4px !important; width:calc((100% - 8px) / 4) !important; }
+#dTabs:has(> [data-t="w"].on)::before { transform:none !important; }
+#dTabs:has(> [data-t="s"].on)::before { transform:translateX(100%) !important; }
+#dTabs:has(> [data-t="k"].on)::before { transform:translateX(200%) !important; }
+#dTabs:has(> [data-t="h"].on)::before { transform:translateX(300%) !important; }
+#dTabs { display:grid !important; grid-template-columns:repeat(4, 1fr) !important; }
+#dTabs button { font-size:13px !important; padding:9px 2px !important; min-width:0; white-space:nowrap; }
+/* week strip: every scheduled habit done that day = small accent dot (sits beside the walk dot when both) */
+#weekStrip button.hbd { position:relative; }
+#weekStrip button.hbd::before { content:''; position:absolute; bottom:-3px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 1.5px var(--paper); }
+body.dark #weekStrip button.hbd::before { background:#8fc7b0; }
+#weekStrip button.hbd.kw::before { margin-left:-8px; } #weekStrip button.hbd.kw::after { margin-left:2px; }
+/* Habits dashboard */
+#habitDash .hdl { display:flex; flex-direction:column; gap:6px; }
+#habitDash .hdr { display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 10px; padding:9px 10px; border-radius:12px; background:var(--tile); border:1px solid var(--line); }
+#habitDash .hdn { display:flex; align-items:center; gap:8px; min-width:0; } #habitDash .hdn .ico { width:17px; height:17px; flex:none; color:var(--accent); }
+body.dark #habitDash .hdn .ico { color:#8fc7b0; } #habitDash .hdr.bad .hdn .ico { color:#dc2626; } body.dark #habitDash .hdr.bad .hdn .ico { color:#fca5a5; }
+#habitDash .hdn b { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#habitDash .hdv { text-align:right; font-size:12px; color:var(--muted); line-height:1.25; } #habitDash .hdv b { font-size:16px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+#habitDash .hdv small { display:block; font-size:11px; }
+#habitDash .hdb { grid-column:1 / -1; display:block; height:4px; border-radius:2px; background:var(--line); } #habitDash .hdb i { display:block; height:4px; border-radius:2px; background:var(--accent); }
+body.dark #habitDash .hdb i { background:#8fc7b0; } #habitDash .hdb.q { margin:10px 0 0; }
+#habitDash .hdp { display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; text-align:center; }
+#habitDash .hdp span { display:flex; flex-direction:column; padding:8px 2px; border-radius:10px; background:var(--tile); }
+#habitDash .hdp b { font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; } #habitDash .hdp small { font-size:11px; color:var(--muted); }
+#habitDash .hdc { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+#habitDash .hdc span { font-size:12px; color:var(--muted); padding:5px 10px; border-radius:999px; border:1px solid var(--line); } #habitDash .hdc b { color:var(--ink); margin-right:4px; font-weight:600; }
+#habitDash .hdc .s0 b { color:#dc2626; } body.dark #habitDash .hdc .s0 b { color:#fca5a5; }
+#habitDash .hdnote { margin:8px 2px 0; font-size:12px; color:var(--muted); }
 /* Habit Tracker card */
 #habitCard { --hb:#0f766e; } body.dark #habitCard { --hb:#5eead4; }
 #habitCard .hbh { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
@@ -2787,7 +2824,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     if (HTAB === 'h' && !HAB) loadHabits(); else if (HTAB === 'h') renderHabits();
     Object.keys(CARD).forEach(function (k) { $(CARD[k]).style.display = HTAB === k ? '' : 'none'; });
     if (anim && prev !== HTAB) slideIn($(CARD[HTAB]), ORD.indexOf(HTAB) > ORD.indexOf(prev));
-    if (DTAB !== HTAB && HTAB !== 'h') { DTAB = HTAB; try { paintDTab(false); } catch (e) {} }   // Home and Dashboard share one Workout/Sleep choice
+    if (DTAB !== HTAB) { DTAB = HTAB; try { paintDTab(false); } catch (e) {} }   // Home and Dashboard share one Workout/Sleep choice
     try { paintMiss(); } catch (e) {}
   }
   [].forEach.call($('hTabs').children, function (b) { b.onclick = function () { setHTab(b.dataset.t, true); }; });
@@ -3665,6 +3702,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   ];
   // What's new — ADD AN ENTRY HERE (and update the matching article above) whenever a feature changes. tests/run_tests.js checks this.
   var KC_NEWS = [
+    ['2026-12-11', ['Baharu: Dashboard → Tabiat. % konsisten, hari sempurna, kalendar sejarah, prestasi setiap tabiat, rumusan Solat 5 waktu dan Al-Quran (anggaran khatam). Titik kecil di strip minggu = semua tabiat siap hari tu.', 'New: Dashboard → Habits. Consistency %, perfect days, a history calendar, each habit’s score, a Five daily prayers summary and Al-Quran (finish estimate). A small dot on the week strip = every habit done that day.'], 'g-habit'],
     ['2026-12-11', ['Baharu: tab Tabiat di Home. Tabiat baik (tanda atau kiraan, ikut jadual), tabiat buruk dengan kiraan hari clean dan butang Tergelincir, serta templat Solat 5 waktu (tunai / awal waktu / berjemaah / lewat / terlepas) dan Baca Al-Quran (muka surat sehari + kedudukan 1–604).', 'New: a Habits tab on Home. Good habits (tick or count, on a schedule), bad habits with a clean-day counter and a Slipped button, plus Five daily prayers (prayed / early / jamaah / late / missed) and Read the Quran (pages a day + position 1–604) templates.'], 'g-habit'],
     ['2026-12-11', ['Notis "Data tak lengkap" di Home: kalau ada hari dalam 7 hari lepas yang belum diisi untuk tab yang dibuka (Workout/rehat, Tidur atau langkah harian), notis merah lembut keluar dengan tarikhnya. Tekan Isi untuk terus isi tarikh tu, atau × untuk sembunyi sampai esok.', 'A "Missing data" notice on Home: if any of the last 7 days has nothing logged for the open tab (workout/rest, sleep or daily steps), a soft red notice shows the dates. Tap Fill to jump to that date, or × to hide it until tomorrow.'], 'g-rec'],
     ['2026-11-29', ['Lebih senang dibaca: teks kelabu kini lebih gelap (kontras ikut garis panduan Apple) dan tulisan kecil sekurang-kurangnya 11pt.', 'Easier to read: grey text is darker (contrast follows Apple guidelines) and small text is at least 11pt.'], 'g-set'],
@@ -3806,7 +3844,9 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       T('<b>Tabiat buruk</b>: nombor besar = <b>hari clean</b> (naik sendiri setiap hari). Tekan <b>Tergelincir</b> dua kali (pengesahan) bila terbuat — kaunter mula semula; <b>Batal</b> kalau tersilap. Milestone 1, 3, 7, 14, 30, 60, 90, 180, 365 hari; pilihan RM dijimat sehari.', '<b>Bad habits</b>: the big number is your <b>clean days</b> (it counts up by itself). Tap <b>Slipped</b> twice (to confirm) if it happens — the counter restarts; <b>Undo</b> if it was a mistake. Milestones at 1, 3, 7, 14, 30, 60, 90, 180, 365 days; optional RM saved per day.'),
       T('<b>Solat 5 waktu</b>: tekan setiap waktu untuk tanda; tekan lagi untuk tukar status: tunai → awal waktu → berjemaah → lewat → terlepas → kosong.', '<b>Five daily prayers</b>: tap each prayer to mark it; tap again to change: prayed → early → jamaah → late → missed → blank.'),
       T('<b>Baca Al-Quran</b>: − / + muka surat yang dibaca hari ni (sasaran lalai 4 m/s); kedudukan muka surat (1–604) ikut sekali.', '<b>Read the Quran</b>: − / + pages read today (default goal 4 pages); your page position (1–604) moves with it.'),
-      T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.')]), null, 'tabiat habit habits solat prayer quran al-quran clean bad buruk vape rokok air');
+      T('Anak panah di sebelah tarikh untuk isi hari lepas. Notis "Data tak lengkap" juga semak tabiat.', 'Use the arrows by the date to fill in past days. The "Missing data" notice checks habits too.'),
+      T('<b>Dashboard → Tabiat</b>: % konsisten (tabiat baik yang siap ÷ yang dijadualkan), hari sempurna dan streak, kalendar sejarah (tekan hari untuk buka di Home), setiap tabiat, rumusan Solat (berjemaah / awal / tunai / lewat / terlepas) dan Al-Quran (jumlah m/s, kedudukan, anggaran khatam). Ikut tempoh penapis di atas.', '<b>Dashboard → Habits</b>: consistency % (good habits done ÷ scheduled), perfect days and streaks, a history calendar (tap a day to open it on Home), each habit, a prayer summary (jamaah / early / prayed / late / missed) and Al-Quran (total pages, position, finish estimate). Follows the period filter above.'),
+      T('Titik kecil warna tema di bawah hari dalam strip minggu = semua tabiat siap hari tu (titik ungu = sasaran langkah).', 'A small theme-coloured dot under a day on the week strip = every habit done that day (the purple dot = step goal).')]), null, 'tabiat habit habits solat prayer quran al-quran clean bad buruk vape rokok air');
     add('g-rec', 'guide', T('Records & Dashboard', 'Records & Dashboard'), ul([
       T('<b>Data tak lengkap</b> (Home): notis merah lembut bila ada hari dalam 7 hari lepas (bukan hari ini) yang belum diisi untuk tab yang dibuka — Workout/rehat, Tidur atau langkah harian. Hanya dikira dari hari pertama kau guna fungsi tu. <b>Isi</b> terus letak tarikh tu dalam kad; <b>×</b> sembunyi sampai esok.', '<b>Missing data</b> (Home): a soft red notice when any of the last 7 days (not today) has nothing logged for the open tab — workout/rest, sleep or daily steps. It only counts from the first day you used that feature. <b>Fill</b> puts that date in the card; <b>×</b> hides it until tomorrow.'),
       T('Bar bawah: tekan, atau seret jari sepanjang bar dan lepaskan di tab yang dikehendaki.', 'Bottom bar: tap, or slide your finger along it and let go on the tab you want.'),
@@ -4352,7 +4392,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var kpis = [[wd.length, 'Hari workout'], [rd.length, 'Hari rehat'], [sessions, 'Sesi'], [reps, 'Reps'],
       [Math.floor(mins / 60) + (S.lang === 'en' ? 'h ' : 'j ') + (mins % 60) + 'm', 'Masa'], [DASH.streaks.current, 'Streak'],
       [DASH.streaks.longest, 'Streak terbaik'], [review, 'Perlu semak', review > 0]];
-    renderSleepChart(); renderSleepDash(); try { renderWalkDash(); } catch (e) { console.error(e); }
+    renderSleepChart(); renderSleepDash(); try { renderWalkDash(); } catch (e) { console.error(e); } try { renderHabitDash(); } catch (e) { console.error(e); }
     var kid = ['wd', 'rd', 'sess', 'reps', 'mins', 'cur', 'long', 'rev'];
     var rgK = dRange(), lastK = rgK.to < DASH.today ? rgK.to : DASH.today;
     var spanK = Math.max(1, Math.round((Date.parse(lastK) - Date.parse(rgK.from)) / 864e5) + 1);
@@ -5237,7 +5277,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   var PCYC = [null, 1, 2, 3, 4, 0];   // tap cycles: blank → tunai → awal waktu → berjemaah → lewat → terlepas → blank
   var MILES = [1, 3, 7, 14, 30, 60, 90, 180, 365];
   function loadHabits() {
-    RUN().withSuccessHandler(function (d) { HAB = d || { habits: [], log: [] }; HAB.L = {}; (HAB.log || []).forEach(function (x) { HAB.L[x.d + '|' + x.id] = x; }); renderHabits(); try { paintMiss(); } catch (e) {} })
+    RUN().withSuccessHandler(function (d) { HAB = d || { habits: [], log: [] }; HAB.L = {}; (HAB.log || []).forEach(function (x) { HAB.L[x.d + '|' + x.id] = x; }); renderHabits(); hRefresh(); })
       .withFailureHandler(function () { if (!HAB) { HAB = { habits: [], log: [], L: {} }; renderHabits(); } }).appGetHabits();
   }
   function hT(bm, en) { return S.lang === 'en' ? en : bm; }
@@ -5261,11 +5301,12 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     var d = hDay(), k = d + '|' + id, old = HAB.L[k];
     HAB.L[k] = { d: d, id: id, v: v, n: note || '', x: extra == null ? (old ? old.x : null) : extra };
     HAB.log = (HAB.log || []).filter(function (x) { return !(x.d === d && x.id === id); }).concat([HAB.L[k]]);
-    renderHabits(); try { paintMiss(); } catch (e) {}
+    renderHabits(); hRefresh();
     RUN().withSuccessHandler(function (r) { if (!r || !r.ok) fail(r && r.message); })
       .withFailureHandler(function (e) { fail(e && e.message); }).appLogHabit(d, id, v, note || '', extra == null ? (old ? old.x : '') : extra);
     function fail(m) { if (old) HAB.L[k] = old; else delete HAB.L[k]; HAB.log = HAB.log.filter(function (x) { return !(x.d === d && x.id === id); }).concat(old ? [old] : []); renderHabits(); show('bad', (m || hT('Gagal simpan tabiat', 'Couldn’t save the habit'))); }
   }
+  function hRefresh() { try { paintMiss(); } catch (e) {} try { paintHeaderExtras(); } catch (e) {} try { if (DTAB === 'h') renderHabitDash(); } catch (e) {} }
   function renderHabits() {
     var box = $('habitCard'); if (!box) return;
     var d = hDay(), t = REC_TODAY || todayKey(), en = S.lang === 'en', T = hT;
@@ -5368,6 +5409,80 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     vis();
     $('detail').classList.add('on'); $('detailBg').classList.add('on');
   }
+  // ---------------- Habits dashboard (Dashboard → Habits): consistency, perfect days, per-habit, Solat, Al-Quran ----------------
+  function hDayFrac(d) {   // share of scheduled good habits done on day d (null = nothing scheduled / no habits yet)
+    if (!HAB) return null;
+    var G = (HAB.habits || []).filter(function (h) { return h.active && h.kind !== 'bad' && hOn(h, d); });
+    if (!G.length) return null;
+    var dn = G.filter(function (h) { return hDone(h, d); }).length, slip = (HAB.habits || []).some(function (h) { return h.active && h.kind === 'bad' && (hLog(d, h.id) || {}).v > 0; });
+    return { f: dn / G.length, dn: dn, n: G.length, slip: slip, perfect: dn === G.length && !slip };
+  }
+  function hFirst() { var f = null; (HAB && HAB.log || []).forEach(function (x) { if (x.n !== 'clear' && (!f || x.d < f)) f = x.d; }); return f; }
+  function renderHabitDash() {
+    if (!$('hdKpi')) return;
+    var en = S.lang === 'en', T = function (b, e) { return en ? e : b; };
+    if (!HAB) { $('hdKpi').innerHTML = '<div class="empty">' + T('Memuatkan…', 'Loading…') + '</div>'; return; }
+    var A = (HAB.habits || []).filter(function (h) { return h.active; }), first = hFirst(), rg = dRange(), today = REC_TODAY || todayKey();
+    var els = ['hdKpi', 'cHabHeat', 'cHabList', 'cHabPray', 'cHabQuran'];
+    if (!A.length || !first) { els.forEach(function (id, i) { $(id).innerHTML = i ? '' : '<div class="empty">' + T('Belum ada rekod tabiat. Tambah dan tanda tabiat di tab Tabiat (Home).', 'No habit records yet. Add and mark habits in the Habits tab on Home.') + '</div>'; });
+      ['cHabHeat', 'cHabList', 'cHabPray', 'cHabQuran'].forEach(function (id) { $(id).parentNode.style.display = 'none'; }); return; }
+    var from = rg.from < first ? first : rg.from, to = rg.to > today ? today : rg.to;
+    var rows = [], done = 0, sched = 0, perfect = 0;
+    for (var k = from; k <= to; k = addDays(k, 1)) { var r = hDayFrac(k); if (!r) continue; r.d = k; rows.push(r); done += r.dn; sched += r.n; if (r.perfect) perfect++; }
+    var cur = 0, kk = (hDayFrac(today) || {}).perfect ? today : addDays(today, -1); for (var g = 0; g < 400; g++) { var q = hDayFrac(kk); if (!q || !q.perfect) break; cur++; kk = addDays(kk, -1); }
+    var best = 0, run = 0; for (var k2 = first; k2 <= today; k2 = addDays(k2, 1)) { var q2 = hDayFrac(k2); run = q2 && q2.perfect ? run + 1 : 0; if (run > best) best = run; }
+    var pct = sched ? Math.round(100 * done / sched) : 0;
+    $('hdKpi').innerHTML = statRow({ v: sched ? pct + '%' : '–', frac: sched ? done / sched : 0, label: T('Konsisten', 'Consistency') },
+      [[perfect + '/' + rows.length, T('Sempurna', 'Perfect')], [cur, 'Streak'], [best, T('Terbaik', 'Best')], [A.length, T('Aktif', 'Active')]]);
+    // calendar: colour = share done that day, ring = perfect day
+    ['cHabHeat', 'cHabList'].forEach(function (id) { $(id).parentNode.style.display = ''; });
+    var base = cssV('--accent') || '#2f5d50', tone = function (x) { return toneOf(base, x.f >= 1 ? 2 : x.f >= .5 ? 1 : 0); };
+    renderHeat(rows, { from: from, to: to }, { el: 'cHabHeat', col: function (x) { return x.f === 0 ? cssV('--soft') || '#ddd' : tone(x); }, ring: function (x) { return x.perfect; },
+      lab: function (x) { return x.dn + '/' + x.n; }, tip: function (x) { return isoToDmy(x.d); },
+      sum: function (L, days) { var miss = Math.max(0, days - L.length), half = L.filter(function (x) { return x.f >= .5 && !x.perfect; }).length, low = L.length - half - L.filter(function (x) { return x.perfect; }).length;
+        var tips = [];
+        if (L.length) tips.push(pct >= 80 ? ['good', 'check', T('Konsisten ' + pct + '%', pct + '% consistent'), T('Hebat — kekalkan rutin ni.', 'Great — keep this routine going.')]
+          : ['watch', 'check', T('Konsisten ' + pct + '%', pct + '% consistent'), T('Mulakan dengan 1–2 tabiat paling penting dan siapkan setiap hari dulu.', 'Start with your 1–2 most important habits and nail them daily first.')]);
+        if (miss) tips.push(['info', 'alert', T(miss + ' hari tiada tanda', miss + ' days with nothing marked'), T('Guna anak panah di tab Tabiat untuk isi hari lepas.', 'Use the arrows in the Habits tab to fill past days.')]);
+        return { counts: [[T('sempurna', 'perfect'), tone({ f: 1 }), perfect], [T('separuh ke atas', 'half or more'), tone({ f: .5 }), half], [T('bawah separuh', 'under half'), tone({ f: 0 }), low], [T('tiada tanda', 'not marked'), 'var(--soft)', miss]], tips: tips }; },
+      legend: '<div class="hml"><span style="--c:' + tone({ f: 0 }) + '">' + T('Bawah 50%', 'Under 50%') + '</span><span style="--c:' + tone({ f: .5 }) + '">50–99%</span><span style="--c:' + tone({ f: 1 }) + '">' + T('Semua siap', 'All done') + '</span></div>' });
+    [].forEach.call($('cHabHeat').querySelectorAll('[data-d]'), function (c) { c.onclick = function () { HDATE = c.dataset.d >= today ? null : c.dataset.d; setView('home'); setHTab('h'); renderHabits(); }; });
+    // per habit
+    $('cHabList').innerHTML = '<div class="hdl">' + A.map(function (h) {
+      if (h.kind === 'bad') {
+        var c = hClean(h), sl = (HAB.log || []).filter(function (x) { return x.id === h.id && x.v > 0 && x.d >= from && x.d <= to; }).length;
+        return '<div class="hdr bad"><span class="hdn">' + ic(h.ic || 'xc') + '<b>' + esc(h.n) + '</b></span><span class="hdv"><b>' + c.cur + '</b> ' + T('hari clean', 'clean days') + '<small>' + T('terbaik ', 'best ') + c.best + ' · ' + sl + T(' kali tergelincir', ' slips') + '</small></span></div>';
+      }
+      var n = 0, d0 = 0; for (var k3 = from; k3 <= to; k3 = addDays(k3, 1)) if (hOn(h, k3)) { n++; if (hDone(h, k3)) d0++; }
+      var p = n ? Math.round(100 * d0 / n) : 0;
+      return '<div class="hdr"><span class="hdn">' + ic(h.ic || 'check') + '<b>' + esc(h.n) + '</b></span><span class="hdv"><b>' + p + '%</b><small>' + d0 + '/' + n + T(' hari · streak ', ' days · streak ') + hStreak(h) + '</small></span><i class="hdb"><i style="width:' + p + '%"></i></i></div>';
+    }).join('') + '</div>';
+    // Solat 5 waktu
+    var P = A.filter(function (h) { return h.kind === 'prayer'; })[0];
+    $('cHabPray').parentNode.style.display = P ? '' : 'none';
+    if (P) {
+      var cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 0: 0 }, per = {}, slots = 0;
+      PRAY.forEach(function (p) { per[p[0]] = [0, 0]; });
+      for (var k4 = from; k4 <= to; k4 = addDays(k4, 1)) PRAY.forEach(function (p) { slots++; per[p[0]][1]++; var x = hLog(k4, P.id + ':' + p[0]); if (x && x.n !== 'clear') { cnt[x.v]++; if (x.v > 0) per[p[0]][0]++; } });
+      var marked = cnt[1] + cnt[2] + cnt[3] + cnt[4] + cnt[0], prayed = marked - cnt[0];
+      $('cHabPray').innerHTML = '<div class="hdp">' + PRAY.map(function (p) { var q3 = per[p[0]], pc = q3[1] ? Math.round(100 * q3[0] / q3[1]) : 0;
+          return '<span><b>' + pc + '%</b><small>' + (en ? p[2] : p[1]) + '</small></span>'; }).join('') + '</div>' +
+        '<div class="hdc">' + [[3, T('Berjemaah', 'Jamaah')], [2, T('Awal waktu', 'Early')], [1, T('Tunai', 'Prayed')], [4, T('Lewat', 'Late')], [0, T('Terlepas', 'Missed')]].map(function (s2) {
+          return '<span class="s' + s2[0] + '"><b>' + cnt[s2[0]] + '</b>' + s2[1] + '</span>'; }).join('') + '</div>' +
+        '<p class="hdnote">' + T(prayed + ' daripada ' + slots + ' waktu ditunaikan', prayed + ' of ' + slots + ' prayers prayed') + (slots - marked ? T(' · ' + (slots - marked) + ' belum ditanda', ' · ' + (slots - marked) + ' not marked') : '') + '</p>';
+    }
+    // Al-Quran
+    var Q = A.filter(function (h) { return h.kind === 'quran'; })[0];
+    $('cHabQuran').parentNode.style.display = Q ? '' : 'none';
+    if (Q) {
+      var pages = 0, qd = 0, days2 = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1);
+      (HAB.log || []).forEach(function (x) { if (x.id === Q.id && x.d >= from && x.d <= to && x.v > 0) { pages += x.v; qd++; } });
+      var pos = quranPos(Q), avg = pages / days2, left = 604 - (pos || 0), eta = avg > 0 && pos ? Math.ceil(left / avg) : 0;
+      $('cHabQuran').innerHTML = '<div class="hk hk2">' + [[pages, T('Muka surat', 'Pages')], [avg.toFixed(1), T('Purata sehari', 'Per day')], [qd + '/' + days2, T('Hari membaca', 'Days read')], [pos ? pos + '/604' : '–', T('Kedudukan', 'Position')]].map(function (it) {
+          return '<div class="hk-it"><b>' + it[0] + '</b><span>' + it[1] + '</span></div>'; }).join('') + '</div>' +
+        (pos ? '<i class="hdb q"><i style="width:' + Math.round(100 * pos / 604) + '%"></i></i><p class="hdnote">' + (eta ? T('Ikut kadar ni, khatam dalam ~' + eta + ' hari', 'At this pace you finish in ~' + eta + ' days') : T('Isi muka surat untuk anggaran khatam', 'Log pages for a finish estimate')) + '</p>' : '');
+    }
+  }
   function paintWeekReport() {
     var el = $('wkReport'); if (!el) return;
     var t = REC_TODAY || todayKey(), d = new Date(t + 'T00:00:00').getDay(), en = S.lang === 'en', T = function (bm, e) { return en ? e : bm; };
@@ -5422,6 +5537,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
         if (k > t) cls += ' f'; if (k === t) cls += ' t';
         var sh = sleepH(k, slp[k]), wk2 = WALKD[k];
         if (wk2 && wTot(wk2) >= (S.stepGoal || 8000)) cls += ' kw';
+        try { var hq = k <= t && hDayFrac(k); if (hq && hq.perfect) cls += ' hbd'; } catch (e) {}
         h += '<button type="button" data-d="' + k + '" class="' + cls + (sh !== null ? ' s' : '') + '"' + (sh !== null ? ' style="--sc:' + sleepColor(sh) + '"' : '') + '><small>' + L[i] + '</small><b>' + (+k.slice(8)) + '</b></button>';
       }
       h += '</div></div>';
@@ -5612,7 +5728,8 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   function paintDTab(anim) {
     [].forEach.call($('dTabs').children, function (b) { b.classList.toggle('on', b.dataset.t === DTAB); });
     $('dTabs').dataset.on = DTAB;
-    var DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash' };
+    var DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash', h: 'habitDash' };
+    if (DTAB === 'h') try { renderHabitDash(); } catch (e) { console.error(e); }
     Object.keys(DSH).forEach(function (k) { $(DSH[k]).style.display = DTAB === k ? '' : 'none'; });
     if (anim) slideIn($(DSH[DTAB] || 'workDash'), DTAB !== 'w');
   }
@@ -5622,7 +5739,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
   paintDTab();
   // swipe left / right anywhere on Home or the Dashboard to change Workout / Sleep / Walk (the visible panel follows the finger)
   (function () {
-    var ORD = 'wsk', st = null, CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard', h: 'habitCard' }, DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash' };
+    var ORD = 'wsk', st = null, CARD = { w: 'wkCard', s: 'sleepCard', k: 'walkCard', h: 'habitCard' }, DSH = { w: 'workDash', s: 'sleepDash', k: 'walkDash', h: 'habitDash' };
     function skip(t) {   // leave inputs, charts, sideways-scrolling things, sheets and the bottom bar alone
       for (var e = t; e && e !== document.body; e = e.parentNode) {
         if (e.nodeType !== 1) continue;
@@ -5646,7 +5763,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       if (!st || !st.el) return;
       var dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
       if (!st.dir && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) st.dir = Math.abs(dx) > Math.abs(dy) * 1.4 ? 1 : -1;
-      if (st.dir === 1) { var OR = st.dash ? 'wsk' : 'wskh', i = OR.indexOf(st.dash ? DTAB : HTAB), edge = (dx > 0 && i === 0) || (dx < 0 && i === OR.length - 1);
+      if (st.dir === 1) { var OR = 'wskh', i = OR.indexOf(st.dash ? DTAB : HTAB), edge = (dx > 0 && i === 0) || (dx < 0 && i === OR.length - 1);
         st.el.style.transition = 'none'; st.el.style.transform = 'translateX(' + (dx * (edge ? .12 : .3)).toFixed(1) + 'px)'; }
     }, { passive: true });
     function reset(el) { if (!el) return; el.style.transition = 'transform .2s ease'; el.style.transform = ''; setTimeout(function () { el.style.transition = ''; }, 220); }
@@ -5655,7 +5772,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
       var s2 = st; st = null; reset(s2.el);
       var p = (e.changedTouches && e.changedTouches[0]) || { clientX: s2.x, clientY: s2.y }, dx = p.clientX - s2.x, dy = p.clientY - s2.y, fast = Date.now() - s2.t < 700;
       if (s2.dir !== 1 || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || (!fast && Math.abs(dx) < 110)) return;
-      var OR = s2.dash ? 'wsk' : 'wskh', i = OR.indexOf(s2.dash ? DTAB : HTAB) + (dx < 0 ? 1 : -1);
+      var OR = 'wskh', i = OR.indexOf(s2.dash ? DTAB : HTAB) + (dx < 0 ? 1 : -1);
       if (i < 0 || i >= OR.length) return;
       s2.el.style.transform = '';
       if (s2.dash) { DTAB = OR[i]; paintDTabDir(dx < 0); setHTab(DTAB); } else setHTab(OR[i], true);
@@ -5663,7 +5780,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     }, { passive: true });
     document.addEventListener('touchcancel', function () { if (st) { reset(st.el); st = null; } }, { passive: true });
   })();
-  function paintDTabDir(fromRight) { paintDTab(false); var D = { w: 'workDash', s: 'sleepDash', k: 'walkDash' }; slideIn($(D[DTAB]), fromRight); }
+  function paintDTabDir(fromRight) { paintDTab(false); var D = { w: 'workDash', s: 'sleepDash', k: 'walkDash', h: 'habitDash' }; slideIn($(D[DTAB]), fromRight); }
 
   // ---------------- Sleep dashboard: KPIs + heatmap ----------------
   // sleep target is a RANGE (default 7–8h): inside = green, under = red, over = amber
@@ -6005,7 +6122,7 @@ input.dmy, .durin, .tv, .dayname { color:var(--pen) !important; }
     'Today': 'Hari ini', 'Yest.': 'Semalam', 'Yesterday': 'Semalam', 'Custom': 'Pilih', 'Range': 'Julat', 'This week': 'Minggu ini',
     'ACTUAL': 'SEBENAR', 'TARGET': 'SASARAN', 'AWAKE': 'TERJAGA', 'DATE': 'TARIKH', 'DURATION (MIN)': 'TEMPOH (MIN)', 'WAKE-UP DATE': 'TARIKH BANGUN',
     'WORKOUT': 'WORKOUT', 'Actual': 'Sebenar', 'Target': 'Sasaran', 'Dark': 'Gelap', 'Bright': 'Cerah', 'Dark mode': 'Mod gelap', 'Bright mode': 'Mod cerah',
-    'Walk': 'Jalan', 'Habits': 'Tabiat', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
+    'Walk': 'Jalan', 'Habits': 'Tabiat', 'Habit history': 'Sejarah tabiat', 'Each habit': 'Setiap tabiat', 'STEPS': 'LANGKAH', 'BRISK STEPS': 'LANGKAH BRISK', 'DAILY STEPS (WATCH)': 'LANGKAH SEHARI (JAM)', 'Total steps for the whole day from your watch': 'Jumlah langkah sepanjang hari dari jam tangan', 'TIME (MIN)': 'MASA (MIN)', 'SAVE BRISK WALK': 'SIMPAN BRISK WALK', 'Daily steps': 'Langkah harian', 'Walk history': 'Sejarah jalan', 'Best walks': 'Rekod terbaik jalan',
     'Settings': 'Tetapan', 'Edit': 'Ubah', 'Sleep': 'Tidur', 'Sleep Tracker': 'Rekod Tidur', 'Daily Workout': 'Workout Harian',
     'Rest Day': 'Hari Rehat', 'Workout vs Rest Day': 'Workout vs Hari Rehat', 'History workout': 'Sejarah workout', 'History tidur': 'Sejarah tidur',
     'Progress latihan': 'Kemajuan latihan', 'Home': 'Utama', 'Target default': 'Target asal', 'Streak workout': 'Streak workout',
